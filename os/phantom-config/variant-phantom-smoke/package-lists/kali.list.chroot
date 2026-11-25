@@ -1,0 +1,5 @@
+## SMOKE variant: minimal desktop, used only to validate the image pipeline,
+## branding hooks and boot path quickly. NOT a release variant.
+kali-linux-core
+kali-desktop-live
+kali-desktop-xfce
