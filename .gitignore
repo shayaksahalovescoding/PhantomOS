@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+# ISO build outputs and large artifacts never go in Git
+*.iso
+*.squashfs
+*.qcow2
+release/
+os/build/
+# secrets and local state
+*.key
+*.pem
+.env
+phantom-data/
