@@ -10,10 +10,12 @@ Legend: `[x]` done and verified by executed command · `[~]` in progress · `[ ]
 - [!] KVM in WSL — needs owner decision (nested virtualization)
 
 ## Phase 01 — Kali foundation and OS identity
-- [ ] Live-build config tree (`os/`) with kali-linux-large + modular package groups
-- [ ] Branding: os-release, issue, GRUB theme, Plymouth, LightDM, XFCE defaults, wallpapers, icons, sounds
-- [ ] `lb config` validated in WSL
-- [ ] Minimal smoke ISO build
+- [x] Live-build config tree (`os/`) with kali-linux-large (modular package groups: only phantom.list so far)
+- [x] Branding sources: os-release hook, issue, GRUB theme, Plymouth, LightDM, terminal, wallpapers, icons, sounds
+- [x] `lb config` validated in WSL (`os/build.sh --config-only`, exit 0)
+- [ ] Minimal smoke ISO build (not run)
+- [ ] Boot-verify branding (GRUB/Plymouth/LightDM/XFCE) — needs ISO
+- [ ] Ollama pinned fetch hook; license audit (Burp/Maltego)
 
 ## Phase 02 — Core runtime        [ ]
 ## Phase 03 — Local AI            [ ]

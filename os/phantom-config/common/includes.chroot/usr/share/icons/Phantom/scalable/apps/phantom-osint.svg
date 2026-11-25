@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <polygon points="112.5,92.0 64.0,120.0 15.5,92.0 15.5,36.0 64.0,8.0 112.5,36.0" fill="#16181D" stroke="#C8102E" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="97.0,64.0 80.5,92.6 47.5,92.6 31.0,64.0 47.5,35.4 80.5,35.4" fill="none" stroke="#22D3EE" stroke-width="2" opacity="0.8"/>
+  <text x="64" y="73" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="26" fill="#E2E5EB">OS</text>
+</svg>

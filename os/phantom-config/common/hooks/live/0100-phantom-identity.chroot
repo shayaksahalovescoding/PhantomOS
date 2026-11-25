@@ -1,0 +1,46 @@
+#!/bin/sh
+# PHANTOM OS identity. Runs inside the image chroot, before kali-hacks.chroot
+# (which rebuilds the initramfs, so Plymouth changes made here are picked up).
+set -eu
+
+# --- os-release: divert the packaged file so base-files upgrades don't revert it.
+# ID_LIKE keeps kali/debian so tooling that tests ID_LIKE still behaves.
+# NOTE: ID is "phantom". Verify kali-* scripts that grep ID=kali during the ISO boot test.
+if [ ! -e /usr/lib/os-release.kali-orig ]; then
+    dpkg-divert --quiet --local --rename --divert /usr/lib/os-release.kali-orig --add /usr/lib/os-release
+fi
+cat > /usr/lib/os-release <<'EOF'
+PRETTY_NAME="PHANTOM OS 0.1 (Kali Rolling base)"
+NAME="PHANTOM OS"
+VERSION="0.1"
+VERSION_ID="0.1"
+VERSION_CODENAME="kali-rolling"
+ID=phantom
+ID_LIKE="kali debian"
+HOME_URL="https://example.invalid/phantom-os"
+SUPPORT_URL="https://example.invalid/phantom-os/support"
+BUG_REPORT_URL="https://example.invalid/phantom-os/issues"
+ANSI_COLOR="1;31"
+LOGO=phantom
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+
+# --- issue banners
+printf 'PHANTOM OS 0.1 \\n \\l\n\n' > /etc/issue
+printf 'PHANTOM OS 0.1\n' > /etc/issue.net
+
+# --- Plymouth theme (initramfs is rebuilt by kali-hacks.chroot afterwards)
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme phantom
+fi
+
+# --- GRUB branding for the installed system
+if [ -f /etc/default/grub ]; then
+    sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="PHANTOM OS"/' /etc/default/grub || true
+    grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub || echo 'GRUB_DISTRIBUTOR="PHANTOM OS"' >> /etc/default/grub
+fi
+
+# --- icon theme cache
+if command -v gtk-update-icon-cache >/dev/null 2>&1 && [ -d /usr/share/icons/Phantom ]; then
+    gtk-update-icon-cache -f -t /usr/share/icons/Phantom || true
+fi

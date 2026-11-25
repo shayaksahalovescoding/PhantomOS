@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Phantom
+Comment=PHANTOM OS icon set
+Inherits=Flat-Remix-Blue-Dark,Flat-Remix-Blue,Adwaita,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=128
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=PHANTOM
+Description=PHANTOM OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/phantom
+ScriptFile=/usr/share/plymouth/themes/phantom/phantom.script

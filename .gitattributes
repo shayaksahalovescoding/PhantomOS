@@ -1,0 +1,12 @@
+* text=auto
+*.sh text eol=lf
+*.chroot text eol=lf
+*.binary text eol=lf
+*.hook.* text eol=lf
+os/** text eol=lf
+debian/** text eol=lf
+*.service text eol=lf
+*.conf text eol=lf
+*.iso binary
+*.png binary
+*.wav binary

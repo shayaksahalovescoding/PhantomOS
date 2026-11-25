@@ -1,0 +1,8 @@
+## PHANTOM OS — base selection.
+## Starts from kali-linux-large (NOT -everything). Extra tool groups are separate
+## modular lists under os/package-groups/ and are opt-in at build time.
+
+kali-linux-core
+kali-desktop-live
+kali-desktop-xfce
+kali-linux-large

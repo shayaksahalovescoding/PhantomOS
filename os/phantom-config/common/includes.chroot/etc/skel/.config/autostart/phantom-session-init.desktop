@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=PHANTOM session init
+Exec=/usr/lib/phantom/phantom-session-init
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

@@ -1,0 +1,29 @@
+#!/bin/sh
+# First-login XFCE setup: wallpaper on every monitor, icon theme, login chime.
+# Monitor names vary (VGA-1, Virtual-1, eDP-1, ...), so enumerate xfconf keys instead of guessing.
+set -u
+WP=/usr/share/backgrounds/phantom/phantom-default.png
+STAMP="${XDG_CONFIG_HOME:-$HOME/.config}/phantom/.session-init-done"
+
+if command -v xfconf-query >/dev/null 2>&1; then
+    # Wallpaper: apply to all existing last-image keys; create one for the default monitor if none exist.
+    keys=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$' || true)
+    if [ -z "$keys" ]; then
+        keys="/backdrop/screen0/monitor0/workspace0/last-image"
+    fi
+    for k in $keys; do
+        xfconf-query -c xfce4-desktop -p "$k" -n -t string -s "$WP" 2>/dev/null \
+            || xfconf-query -c xfce4-desktop -p "$k" -s "$WP"
+    done
+    xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s Phantom 2>/dev/null \
+        || xfconf-query -c xsettings -p /Net/IconThemeName -s Phantom
+fi
+
+if [ ! -e "$STAMP" ]; then
+    mkdir -p "$(dirname "$STAMP")"
+    : > "$STAMP"
+    if command -v paplay >/dev/null 2>&1; then
+        paplay /usr/share/sounds/phantom/login.wav >/dev/null 2>&1 &
+    fi
+fi
+exit 0

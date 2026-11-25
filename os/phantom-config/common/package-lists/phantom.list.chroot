@@ -1,0 +1,46 @@
+## PHANTOM runtime dependencies. Every name below was checked against the
+## kali-rolling index with scripts/pkgcheck.sh (see reports/PHASE_01_*.md).
+
+# backend
+python3-fastapi
+python3-uvicorn
+python3-httpx
+python3-pydantic
+python3-psutil
+python3-yaml
+python3-jsonschema
+python3-numpy
+python3-networkx
+python3-aiosqlite
+python3-websockets
+sqlite3
+
+# desktop
+python3-pyside6.qtwidgets
+python3-pyside6.qtcharts
+python3-pyqtgraph
+plymouth-themes
+lightdm-gtk-greeter
+
+# isolation
+apparmor
+apparmor-utils
+python3-seccomp
+libseccomp2
+bubblewrap
+nftables
+
+# virtualization / lab
+qemu-system-x86
+qemu-utils
+ovmf
+libvirt-daemon-system
+libvirt-clients
+python3-libvirt
+virt-manager
+
+# voice (local)
+whisper.cpp
+piper
+espeak-ng
+python3-sounddevice

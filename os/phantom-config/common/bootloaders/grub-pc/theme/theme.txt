@@ -1,0 +1,35 @@
+# PHANTOM OS GRUB theme
+desktop-image: "../splash.png"
+title-text: ""
+message-font: "Unifont Regular 16"
+terminal-font: "Unifont Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ label {
+    id = "__timeout__"
+    top = 92%
+    left = 0
+    width = 100%
+    align = "center"
+    color = "#22D3EE"
+    text = "Booting PHANTOM OS in %d s"
+}
+
++ boot_menu {
+    left = 28%
+    top = 62%
+    width = 44%
+    height = 30%
+    item_font = "Unifont Regular 16"
+    item_color = "#7A808C"
+    selected_item_color = "#E2E5EB"
+    item_height = 36
+    item_padding = 8
+    item_spacing = 4
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
