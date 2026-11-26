@@ -1,0 +1,142 @@
+[
+  {
+    "_index": "packets-2023-11-15",
+    "_score": null,
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.encap_type": "1",
+          "frame.time": "2023-11-14T22:13:20.000000000Z",
+          "frame.time_utc": "2023-11-14T22:13:20.000000000Z",
+          "frame.time_epoch": "2023-11-14T22:13:20.000000000Z",
+          "frame.offset_shift": "0.000000000",
+          "frame.time_relative": "0.000000000",
+          "frame.number": "1",
+          "frame.len": "54",
+          "frame.cap_len": "54",
+          "frame.marked": "0",
+          "frame.ignored": "0",
+          "frame.protocols": "eth:ethertype:ip:tcp",
+          "frame.encoding": "0"
+        },
+        "eth": {
+          "eth.dst": "02:00:00:00:00:02",
+          "eth.dst_tree": {
+            "eth.dst_resolved": "02:00:00:00:00:02",
+            "eth.dst.oui": "131072",
+            "eth.dst.lg": "1",
+            "eth.dst.ig": "0",
+            "eth.addr": "02:00:00:00:00:02",
+            "eth.addr_resolved": "02:00:00:00:00:02",
+            "eth.addr.oui": "131072",
+            "eth.lg": "1",
+            "eth.ig": "0"
+          },
+          "eth.src": "02:00:00:00:00:01",
+          "eth.src_tree": {
+            "eth.src_resolved": "02:00:00:00:00:01",
+            "eth.src.oui": "131072",
+            "eth.src.lg": "1",
+            "eth.src.ig": "0",
+            "eth.addr": "02:00:00:00:00:01",
+            "eth.addr_resolved": "02:00:00:00:00:01",
+            "eth.addr.oui": "131072",
+            "eth.lg": "1",
+            "eth.ig": "0"
+          },
+          "eth.type": "0x0800",
+          "eth.stream": "0"
+        },
+        "ip": {
+          "ip.version": "4",
+          "ip.hdr_len": "20",
+          "ip.dsfield": "0x00",
+          "ip.dsfield_tree": {
+            "ip.dsfield.dscp": "0",
+            "ip.dsfield.ecn": "0"
+          },
+          "ip.len": "40",
+          "ip.id": "0x1234",
+          "ip.flags": "0x02",
+          "ip.flags_tree": {
+            "ip.flags.rb": "0",
+            "ip.flags.df": "1",
+            "ip.flags.mf": "0"
+          },
+          "ip.frag_offset": "0",
+          "ip.ttl": "64",
+          "ip.proto": "6",
+          "ip.checksum": "0x938d",
+          "ip.checksum.status": "2",
+          "ip.src": "10.0.0.1",
+          "ip.addr": "10.0.0.1",
+          "ip.src_host": "10.0.0.1",
+          "ip.host": "10.0.0.1",
+          "ip.dst": "10.0.0.2",
+          "ip.addr": "10.0.0.2",
+          "ip.dst_host": "10.0.0.2",
+          "ip.host": "10.0.0.2",
+          "ip.stream": "0"
+        },
+        "tcp": {
+          "tcp.srcport": "54321",
+          "tcp.dstport": "80",
+          "tcp.port": "54321",
+          "tcp.port": "80",
+          "tcp.stream": "0",
+          "tcp.stream.pnum": "1",
+          "tcp.completeness": "0",
+          "tcp.completeness_tree": {
+            "tcp.completeness.rst": "0",
+            "tcp.completeness.fin": "0",
+            "tcp.completeness.data": "0",
+            "tcp.completeness.ack": "0",
+            "tcp.completeness.syn-ack": "0",
+            "tcp.completeness.syn": "0",
+            "tcp.completeness.str": "[ Null ]"
+          },
+          "tcp.len": "0",
+          "tcp.seq": "0",
+          "tcp.seq_raw": "1",
+          "tcp.nxtseq": "1",
+          "tcp.ack": "0",
+          "tcp.ack_raw": "0",
+          "tcp.hdr_len": "20",
+          "tcp.flags": "0x0002",
+          "tcp.flags_tree": {
+            "tcp.flags.res": "0",
+            "tcp.flags.ae": "0",
+            "tcp.flags.cwr": "0",
+            "tcp.flags.ece": "0",
+            "tcp.flags.urg": "0",
+            "tcp.flags.ack": "0",
+            "tcp.flags.push": "0",
+            "tcp.flags.reset": "0",
+            "tcp.flags.syn": "1",
+            "tcp.flags.syn_tree": {
+              "_ws.expert": {
+                "tcp.connection.syn": "",
+                "_ws.expert.message": "Connection establish request (SYN): server port 80",
+                "_ws.expert.severity": "2097152",
+                "_ws.expert.group": "33554432"
+              }
+            },
+            "tcp.flags.fin": "0",
+            "tcp.flags.str": "··········S·"
+          },
+          "tcp.window_size_value": "64240",
+          "tcp.window_size": "64240",
+          "tcp.checksum": "0x0000",
+          "tcp.checksum.status": "2",
+          "tcp.urgent_pointer": "0",
+          "Timestamps": {
+            "tcp.time_relative": "0.000000000",
+            "tcp.time_delta": "0.000000000"
+          },
+          "tcp.stream.client.contiguity_count": "0",
+          "tcp.stream.server.contiguity_count": "1"
+        }
+      }
+    }
+  }
+]

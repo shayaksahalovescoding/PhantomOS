@@ -1,0 +1,119 @@
+tools:
+  - name: theHarvester
+    category: osint
+    description: Public-source OSINT collector for domain subdomains, emails, and hostnames via passive sources.
+    binary: theHarvester
+    package: theharvester
+    license: GPL-2.0-only
+    redistributable: true
+    capabilities:
+      - osint_domain
+      - passive_recon
+      - email_harvest
+    risk: passive
+    network: true
+    profile:
+      timeout_s: 180
+      memory_mb: 512
+      max_output_bytes: 1000000
+      network: true
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc/ssl, /etc/resolv.conf]
+    args:
+      - name: domain
+        type: host
+        flag: "-d"
+        required: true
+        is_target: true
+        description: Authorized target domain for passive source lookup.
+      - name: source
+        type: enum
+        flag: "-b"
+        default: crtsh
+        choices: [crtsh, dnsdumpster, hackertarget, rapiddns, threatcrowd, urlscan]
+        description: Passive OSINT data source.
+      - name: limit
+        type: int
+        flag: "-l"
+        min: 10
+        max: 500
+        default: 100
+        description: Maximum results to query.
+    output:
+      format: text
+      parser: null
+      schema_desc: Discovered hosts, subdomains, and email indicators.
+    verify:
+      argv: ["--help"]
+      expect_regex: "(?i)theharvester"
+      version_regex: "([0-9]+\\.[0-9][0-9A-Za-z._-]*)"
+    docs: Queries public passive OSINT sources; bound by scope host/domain authorization.
+    gui: false
+    tags: [osint, passive, domain]
+
+  - name: recon-ng
+    category: osint
+    description: Modular open-source reconnaissance framework for entity correlation.
+    binary: recon-ng
+    package: recon-ng
+    license: GPL-3.0-only
+    redistributable: true
+    capabilities:
+      - osint_framework
+      - entity_correlation
+    risk: passive
+    network: true
+    profile:
+      timeout_s: 120
+      memory_mb: 512
+      max_output_bytes: 500000
+      network: true
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc/ssl, /etc/resolv.conf]
+    args:
+      - name: workspace
+        type: string
+        flag: "-w"
+        pattern: "^[A-Za-z0-9_-]{1,48}$"
+        description: Recon-ng workspace identifier.
+    output:
+      format: text
+      parser: null
+      schema_desc: Recon-ng workspace summary.
+    verify:
+      argv: ["--version"]
+      expect_regex: "[0-9]+\\.[0-9]+"
+      version_regex: "([0-9]+\\.[0-9][0-9A-Za-z._-]*)"
+    docs: Modular OSINT workspace tool.
+    gui: false
+    tags: [osint, recon]
+
+  - name: maltego
+    category: osint
+    description: Visual link-analysis and OSINT graphing desktop application (proprietary license).
+    binary: maltego
+    package: maltego
+    license: Proprietary (Paterva Commercial/Community EULA; requires account & license acceptance)
+    redistributable: false
+    capabilities:
+      - gui_osint
+      - link_analysis
+    risk: passive
+    network: true
+    profile:
+      timeout_s: 3600
+      memory_mb: 2048
+      network: true
+      sandbox: none
+    output:
+      format: text
+      parser: null
+      schema_desc: Interactive OSINT link-analysis desktop GUI.
+    verify:
+      argv: ["--help"]
+      expect_regex: "(?i)maltego"
+      version_regex: "([0-9]+\\.[0-9][0-9A-Za-z._-]*)"
+    docs: Non-redistributable proprietary desktop application (gui=true). Not bundled automatically in redistributable minimal profiles.
+    docs_url: https://www.maltego.com/
+    gui: true
+    tags: [osint, gui, proprietary]

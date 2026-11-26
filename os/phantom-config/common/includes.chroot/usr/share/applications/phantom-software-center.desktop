@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PHANTOM Software Center
+Comment=Install and verify modular PHANTOM cybersecurity tool packs
+Exec=/usr/bin/phantom-software-center
+Icon=phantom-settings
+Terminal=false
+Categories=System;PackageManager;Security;X-Phantom;

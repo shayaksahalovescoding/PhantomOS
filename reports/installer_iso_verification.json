@@ -1,0 +1,38 @@
+{
+  "verified_at": "2026-11-26T04:39:18Z",
+  "installer_metadata": {
+    "exists": true,
+    "path": "/mnt/d/PhantomOS/release/phantom-os-0.1-installer-amd64.iso",
+    "size_bytes": 9559775232,
+    "size_mb": 9116.9,
+    "sha256": "58a2e53a5422d36361601ad3def330b7aa1815a6fe1fe73fa776d47235318efa",
+    "has_phantom_pvd_identity": true,
+    "has_bios_boot": true,
+    "has_uefi_boot": true,
+    "has_squashfs": true,
+    "has_installer_kernel": true,
+    "squashfs_markers": {
+      "usr/lib/os-release": true,
+      "etc/phantom/system-info": true,
+      "usr/share/plymouth/themes/phantom/phantom.plymouth": true,
+      "usr/share/backgrounds/phantom/phantom-default.png": true,
+      "usr/bin/phantom-info": true,
+      "usr/bin/phantom-software-center": true,
+      "usr/bin/phantom-api": true,
+      "usr/bin/phantom-desktop": true,
+      "os_release_name_phantom": true
+    },
+    "ok": true
+  },
+  "installer_disk_provisioning": {
+    "install_completed_reboot": true,
+    "install_duration_s": 500.7,
+    "installed_disk_bytes": 29428416512,
+    "booted_without_iso": true,
+    "booted_phantom_identity": true,
+    "boot_duration_s": 21.1,
+    "install_tail": "  ... 2%... 95%... 100%\nDetecting link on eth0; please wait...  ... 0%\nWaiting for link-local address...  ... 16%... 25%... 33%... 41%... 50%... 100%\nAttempting IPv6 autoconfiguration...  ... 8%... 100%\nAttempting IPv6 autoconfiguration...  ... 5%... 10%... 20%... 30%... 40%... 50%... 60%... 70%... 80%... 90%... 100%\nConfiguring the network with DHCP  ... 4%[                    (1**installer)  2 shell  3 shell  4- log                   ... 100%\nDetecting disks and all other hardware  ... 2%... 95%... 100%\nLoading additional components  ... 10%... 20%... 30%... 40%... 50%... 60%... 70%... 80%... 90%... 100%\nLoading additional components  ... 25%... 50%... 75%... 100%\nStarting up the partitioner  ... 4%... 13%... 22%... 31%... 40%... 50%... 63%... 72%... 81%... 90%... 100%\nGuided partitioning  ... 20%... 40%... 60%... 80%\nPartitions formatting  ... 33%\nPartitions formatting  \nInstalling the system...  ... 0%[                    (1**installer)  2 shell  3 shell  4- log                   ... 10%[                    (1**installer)  2 shell  3 shell  4- log                   ... 17%... 20%[                    (1**installer)  2 shell  3 shell  4- log                   ... 30%[                    (1**installer)  2 shell  3 shell  4- log                   ... 38%... 40%... 50%[                    (1**installer)  2 shell  3 shell  4- log                   ... 60%... 70%[                    (1**installer)  2 shell  3 shell  4- log                   ... 80%... 90%... 100%Configuring apt  ... 6%... 12%... 25%... 31%... 43%... 50%... 56%... 62%... 75%.\n... 81%... 93%... 100%\nInstalling GRUB boot loader  ... 16%... 33%... 50%... 66%[                    (1**installer)  2 shell  3 shell  4- log                   ... 83%... 100%\nFinishing the installation  ... 3%... 12%... 21%... 30%... 42%... 51%... 60%... \n 72%... 81%... 90%\nThe system is going down NOW!\n\nSent SIGTERM to all processes\n\nSent SIGKILL to all processes\n\nRequesting system reboot\n[  500.289693] reboot: Restarting system\n",
+    "installed_boot_tail": "-daemon.service - Accounts Service.\n\n\n         Starting systemd-hostnamed.service - Hostname Service...\n\n\n[  OK  ] Started systemd-hostnamed.service - Hostname Service.\n\n\n[  OK  ] Listening on systemd-rfkill.socket\u2026ll Switch Status /dev/rfkill Watch.\n\n\n         Starting NetworkManager-dispatcher\u2026anager Script Dispatcher Service...\n\n\n[  OK  ] Started ModemManager.service - Modem Manager.\n\n\n[  OK  ] Started NetworkManager.service - Network Manager.\n\n\n[  OK  ] Reached target network.target - Network.\n\n\n         Starting libvirt-guests.service - \u2026rt guests suspend/resume service...\n\n\n[  OK  ] Started phantom-api.service - PHAN\u2026Central Intelligence & API Service.\n\n\n[  OK  ] Started NetworkManager-dispatcher.\u2026 Manager Script Dispatcher Service.\n\n\n[  OK  ] Started libvirt-guests.service - l\u2026virt guests suspend/resume service.\n\n\n         Mounting run-rpc_pipefs.mount - RPC Pipe File System...\n\n\n[  OK  ] Mounted run-rpc_pipefs.mount - RPC Pipe File System.\n\n\n[  OK  ] Reached target rpc_pipefs.target.\n\n\n[  OK  ] Reached target nfs-client.target - NFS client services.\n\n\n[  OK  ] Reached target remote-fs-pre.targe\u2026reparation for Remote File Systems.\n\n\n[  OK  ] Reached target remote-fs.target - Remote File Systems.\n\n\n[  OK  ] Started cron.service - Regular background program processing daemon.\n\n\n         Starting systemd-user-sessions.service - Permit User Sessions...\n\n\n[  OK  ] Finished systemd-user-sessions.service - Permit User Sessions.\n\n\n         Starting lightdm.service - Light Display Manager...\n\n\n         Starting plymouth-quit-wait.servic\u2026d until boot process finishes up...\n\n\n\u001b[!p\u001b]104\u001b\\\u001b[?7h\u001b7\u001b8\u001b[!p\u001b]104\u001b\\\u001b[?7h\u001b7\u001b8\u001b]3008;start=30424bdbcb3e4ab3adb6bc27045e7542;user=root;hostname=phantom;machineid=97064de2d78147e2adde77785e83754a;bootid=4582a846983b4aa2a29194f86a678de8;pid=626;pidfdid=8312;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=c400307eb9be4f4e9ddbfeb7ab9198c5;type=service\u001b\\\u001bP+q6E616D65\u001b\\\n\nPHANTOM OS 0.1 (Specter) phantom ttyS0\n\nphantom login: ",
+    "ok": true
+  }
+}

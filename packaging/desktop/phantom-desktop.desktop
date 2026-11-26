@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PHANTOM Workstation
+Comment=PHANTOM OS AI-Native Cybersecurity Workstation
+Exec=/usr/bin/phantom-desktop
+Icon=phantom
+Terminal=false
+Categories=Security;System;X-Phantom;

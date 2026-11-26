@@ -114,8 +114,12 @@ def create_app(svc: Services, modules: list[str] | None = None) -> FastAPI:
         }
 
     @core.get("/events")
-    async def events(prefix: str = Query(default="")) -> StreamingResponse:
-        return StreamingResponse(_sse(svc, prefix), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
+    async def events(
+        request: Request,
+        prefix: str = Query(default=""),
+        max_events: int | None = Query(default=None, ge=1),
+    ) -> StreamingResponse:
+        return StreamingResponse(_sse(svc, prefix, request, max_events=max_events), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
 
     @core.get("/audit")
     async def audit(n: int = Query(default=100, ge=1, le=1000), action: str | None = None) -> list[dict[str, Any]]:
@@ -178,9 +182,7 @@ def create_app(svc: Services, modules: list[str] | None = None) -> FastAPI:
         try:
             mod = importlib.import_module(f"phantom.{name}.api")
             router = mod.make_router(svc)
-            if not any(d.dependency is require_auth for d in router.dependencies):
-                router.dependencies.append(Depends(require_auth))
-            app.include_router(router)
+            app.include_router(router, dependencies=[Depends(require_auth)])
             svc.extra["api_modules"][name] = "ok"
         except ModuleNotFoundError as e:
             svc.extra["api_modules"][name] = f"absent: {e.name}"
@@ -189,17 +191,31 @@ def create_app(svc: Services, modules: list[str] | None = None) -> FastAPI:
     return app
 
 
-async def _sse(svc: Services, prefix: str) -> AsyncIterator[str]:
+async def _sse(svc: Services, prefix: str, request: Request | None = None, max_events: int | None = None) -> AsyncIterator[str]:
     q, unsub = svc.events.async_queue(prefix)
+    idle_ticks = 0
+    sent = 0
     try:
         yield ": connected\n\n"
         for ev in svc.events.recent(prefix)[-20:]:
             yield f"data: {json.dumps({'topic': ev.topic, 'data': ev.data, 'ts': ev.ts, 'seq': ev.seq}, default=str)}\n\n"
+            sent += 1
+            if max_events is not None and sent >= max_events:
+                return
         while True:
+            if request is not None and await request.is_disconnected():
+                break
             try:
-                ev = await asyncio.wait_for(q.get(), timeout=15)
+                ev = await asyncio.wait_for(q.get(), timeout=0.25)
+                idle_ticks = 0
                 yield f"data: {json.dumps({'topic': ev.topic, 'data': ev.data, 'ts': ev.ts, 'seq': ev.seq}, default=str)}\n\n"
+                sent += 1
+                if max_events is not None and sent >= max_events:
+                    return
             except asyncio.TimeoutError:
-                yield ": keepalive\n\n"
+                idle_ticks += 1
+                if idle_ticks >= 60:
+                    idle_ticks = 0
+                    yield ": keepalive\n\n"
     finally:
         unsub()

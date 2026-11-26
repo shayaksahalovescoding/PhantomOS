@@ -1,0 +1,20 @@
+# Baseline host nftables guard for PHANTOM isolated lab bridges (`br-ph-*`).
+# Per-lab tables (`table inet phantom_lab_<id>`) are also installed dynamically by LabManager.
+
+table inet phantom_lab_guard {
+    chain forward {
+        type filter hook forward priority -20; policy accept;
+        # Permit intra-bridge L3 traffic within the identical lab bridge only
+        iifname "br-ph-*" iifname == oifname accept
+        # Block all inter-lab and WAN/host forwarding to or from lab bridges
+        iifname "br-ph-*" drop
+        oifname "br-ph-*" drop
+    }
+
+    chain input {
+        type filter hook input priority -20; policy accept;
+        # Never allow lab VMs to reach PHANTOM API or host SSH
+        iifname "br-ph-*" tcp dport { 22, 8765 } drop
+        iifname "br-ph-*" drop
+    }
+}

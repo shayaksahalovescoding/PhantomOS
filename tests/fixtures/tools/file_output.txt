@@ -1,0 +1,2 @@
+/usr/bin/nmap: a sh script, ASCII text executable
+/etc/passwd:   ASCII text

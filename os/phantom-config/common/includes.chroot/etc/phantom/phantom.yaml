@@ -1,0 +1,16 @@
+# PHANTOM OS Production Configuration (/etc/phantom/phantom.yaml)
+data_dir: /var/lib/phantom
+api_host: 127.0.0.1
+api_port: 8765
+ollama_url: http://127.0.0.1:11434
+default_autonomy: lab
+log_level: INFO
+vram_headroom_mb: 1024
+ram_headroom_mb: 2048
+model_keep_alive: 5m
+max_exec_timeout_s: 1800
+max_exec_output_bytes: 5000000
+max_exec_memory_mb: 4096
+max_concurrent_exec: 4
+allow_online_sync: false
+executor_socket: /run/phantom/executor.sock

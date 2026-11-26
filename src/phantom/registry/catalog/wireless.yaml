@@ -1,0 +1,84 @@
+tools:
+  - name: iw
+    category: wireless
+    description: Linux nl80211 wireless configuration and passive radio capability inspector.
+    binary: iw
+    package: iw
+    license: ISC
+    redistributable: true
+    capabilities:
+      - wireless_survey
+      - interface_inspect
+    risk: passive
+    risk_rules:
+      - arg: action
+        value_pattern: "^scan$"
+        risk: active_safe
+        reason: Active wireless probe requests interact with nearby access points.
+    network: false
+    profile:
+      timeout_s: 30
+      memory_mb: 128
+      max_output_bytes: 500000
+      network: true
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: action
+        type: enum
+        required: true
+        positional: true
+        default: dev
+        choices: [list, dev, reg, phy]
+        description: Read-only nl80211 inspection subcommand.
+    output:
+      format: text
+      parser: null
+      schema_desc: Wireless interfaces, supported bands, and regulatory domain details.
+    verify:
+      argv: ["--version"]
+      expect_regex: "iw version"
+      version_regex: "iw version\\s+([0-9][0-9A-Za-z._-]*)"
+    docs: Passive wireless adapter and nl80211 capability inspector.
+    gui: false
+    tags: [wireless, nl80211]
+
+  - name: airodump-ng
+    category: wireless
+    description: Passive 802.11 frame monitor and beacon/probe observer (Aircrack-ng suite).
+    binary: airodump-ng
+    package: aircrack-ng
+    license: GPL-2.0-or-later
+    redistributable: true
+    capabilities:
+      - wireless_capture
+      - wireless_survey
+    risk: active_safe
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 256
+      max_output_bytes: 1000000
+      network: true
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+      needs_root: true
+      capabilities: [net_raw, net_admin]
+    args:
+      - name: interface
+        type: string
+        required: true
+        positional: true
+        pattern: "^[A-Za-z0-9_.-]{1,16}$"
+        description: Monitor-mode wireless interface name (e.g. wlan0mon).
+    output:
+      format: text
+      parser: null
+      schema_desc: Observed BSSIDs, channels, encryption suites, and beacon counts.
+    verify:
+      argv: ["--help"]
+      expect_regex: "(?i)airodump-ng"
+      version_regex: "Aircrack-ng\\s+([0-9][0-9A-Za-z._-]*)"
+    docs: Passive 802.11 survey utility requiring monitor-mode interface and explicit authorization.
+    gui: false
+    tags: [wireless, aircrack-ng]

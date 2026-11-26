@@ -1,0 +1,416 @@
+tools:
+  - name: nc
+    category: network
+    description: TCP/UDP socket diagnostic and banner inspection utility without shell execution flags.
+    binary: nc
+    package: netcat-traditional
+    license: GPL-2.0-or-later
+    redistributable: true
+    capabilities:
+      - tcp_probe
+      - banner_grab
+      - port_check
+    arg_terminator: true
+    risk: active_safe
+    risk_rules:
+      - arg: udp
+        value_pattern: "^(?i:true|1)$"
+        risk: active_safe
+        reason: UDP datagram probe to target port.
+    network: true
+    profile:
+      timeout_s: 30
+      memory_mb: 256
+      max_output_bytes: 256000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/resolv.conf
+        - /etc/services
+    args:
+      - name: zero_io
+        type: bool
+        flag: "-z"
+        default: true
+        description: Zero-I/O mode for connection testing without sending payload data.
+      - name: numeric
+        type: bool
+        flag: "-n"
+        description: Do not perform DNS resolution on target addresses.
+      - name: udp
+        type: bool
+        flag: "-u"
+        description: Use UDP instead of TCP.
+      - name: verbose
+        type: bool
+        flag: "-v"
+        default: true
+        description: Emit connection status details.
+      - name: timeout
+        type: int
+        flag: "-w"
+        min: 1
+        max: 30
+        default: 5
+        description: Connection and idle timeout in seconds.
+      - name: target
+        type: host
+        required: true
+        positional: true
+        is_target: true
+        description: Target host or IP address.
+      - name: port
+        type: port
+        required: true
+        positional: true
+        description: Target TCP or UDP port number.
+    output:
+      format: text
+      parser: null
+      schema_desc: Connection status and optional service banner text.
+    verify:
+      argv:
+        - "-h"
+      expect_regex: "(?i)(connect to somewhere|usage:\\s*nc|ncat)"
+      version_regex: "(?:\\[v|version\\s+)([0-9][0-9A-Za-z._+-]*)"
+    docs: Safe netcat socket probe profile; shell execution flags (-e/-c) andinbound listeners (-l) are intentionally omitted from schema.
+    docs_url: https://manpages.debian.org/bookworm/netcat-traditional/nc.traditional.1.en.html
+    gui: false
+    tags:
+      - socket
+      - tcp
+      - udp
+      - diagnostic
+
+  - name: ping
+    category: network
+    description: ICMP ECHO_REQUEST reachability and round-trip latency diagnostic tool.
+    binary: ping
+    package: iputils-ping
+    license: BSD-3-Clause
+    redistributable: true
+    capabilities:
+      - icmp_probe
+      - reachability
+      - latency_measurement
+    arg_terminator: true
+    risk: active_safe
+    risk_rules:
+      - arg: count
+        value_pattern: "^([2-9][0-9]|100)$"
+        risk: intrusive
+        reason: High ICMP probe count generates sustained traffic toward target.
+    network: true
+    profile:
+      timeout_s: 60
+      memory_mb: 128
+      max_output_bytes: 128000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/resolv.conf
+      capabilities:
+        - net_raw
+    args:
+      - name: count
+        type: int
+        flag: "-c"
+        required: true
+        min: 1
+        max: 100
+        default: 3
+        description: Number of echo requests to send before exiting.
+      - name: timeout
+        type: int
+        flag: "-W"
+        min: 1
+        max: 15
+        default: 2
+        description: Per-packet response timeout in seconds.
+      - name: numeric
+        type: bool
+        flag: "-n"
+        description: Numeric output only without reverse DNS lookup.
+      - name: target
+        type: host
+        required: true
+        positional: true
+        is_target: true
+        description: Target hostname or IP literal.
+    output:
+      format: text
+      parser: null
+      schema_desc: ICMP reply lines and packet loss / RTT statistics summary.
+    verify:
+      argv:
+        - "-V"
+      expect_regex: "(?i)ping.*iputils|ping utility"
+      version_regex: "(?i)iputils[-\\s]+([0-9][0-9A-Za-z._+-]*)"
+    docs: Sends bounded ICMP echo probes (-c required) to verify reachability and measure round-trip time.
+    docs_url: https://github.com/iputils/iputils
+    gui: false
+    tags:
+      - icmp
+      - reachability
+      - network
+
+  - name: traceroute
+    category: network
+    description: Network path hop discovery utility using TTL-limited UDP/ICMP/TCP probes.
+    binary: traceroute
+    package: traceroute
+    license: GPL-2.0-or-later
+    redistributable: true
+    capabilities:
+      - path_trace
+      - topology_discovery
+    arg_terminator: true
+    risk: active_safe
+    risk_rules:
+      - arg: tcp_syn
+        value_pattern: "^(?i:true|1)$"
+        risk: intrusive
+        reason: TCP SYN path tracing requires raw sockets and probes intermediate firewalls.
+    network: true
+    profile:
+      timeout_s: 90
+      memory_mb: 256
+      max_output_bytes: 256000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/resolv.conf
+      capabilities:
+        - net_raw
+    args:
+      - name: numeric
+        type: bool
+        flag: "-n"
+        default: true
+        description: Do not map hop IP addresses symbolically.
+      - name: max_hops
+        type: int
+        flag: "-m"
+        min: 1
+        max: 64
+        default: 20
+        description: Maximum time-to-live (hop count).
+      - name: wait_seconds
+        type: int
+        flag: "-w"
+        min: 1
+        max: 10
+        default: 2
+        description: Wait time per probe in seconds.
+      - name: icmp
+        type: bool
+        flag: "-I"
+        description: Use ICMP ECHO for probes.
+      - name: tcp_syn
+        type: bool
+        flag: "-T"
+        description: Use TCP SYN for probes.
+      - name: target
+        type: host
+        required: true
+        positional: true
+        is_target: true
+        description: Destination host or IP to trace.
+    output:
+      format: text
+      parser: null
+      schema_desc: Ordered hop list with router addresses and per-probe RTT measurements.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "(?i)traceroute"
+      version_regex: "(?i)version\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Traces intermediate routing hops between the lab interface and an authorized destination.
+    docs_url: https://traceroute.sourceforge.net/
+    gui: false
+    tags:
+      - routing
+      - topology
+      - diagnostic
+
+  - name: tshark
+    category: network
+    description: Terminal Wireshark protocol analyzer for offline PCAP dissection and structured JSON export.
+    binary: tshark
+    package: tshark
+    license: GPL-2.0-or-later
+    redistributable: true
+    capabilities:
+      - pcap_analysis
+      - protocol_dissection
+      - packet_inspection
+    fixed_args:
+      - "-T"
+      - "json"
+    arg_terminator: false
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 180
+      memory_mb: 1536
+      max_output_bytes: 4000000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc
+    args:
+      - name: pcap
+        type: path_read
+        required: true
+        flag: "-r"
+        description: Input PCAP or PCAPNG capture file to dissect.
+      - name: display_filter
+        type: string
+        flag: "-Y"
+        pattern: "^[A-Za-z0-9_.:=!<>&|() \"/-]{1,200}$"
+        description: Wireshark display filter expression.
+      - name: max_packets
+        type: int
+        flag: "-c"
+        min: 1
+        max: 5000
+        default: 500
+        description: Maximum number of packets to read and serialize.
+    output:
+      format: json
+      parser: tshark_json
+      schema_desc: Dissected packet count, protocols, endpoints, conversations, DNS queries, and packet summaries.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "TShark"
+      version_regex: "TShark\\s*(?:\\(Wireshark\\))?\\s*([0-9]+(?:\\.[0-9A-Za-z_-]+)+)"
+    docs: Offline protocol dissector reading evidence PCAPs (-r) with network namespace disabled and JSON output (-T json).
+    docs_url: https://www.wireshark.org/docs/man-pages/tshark.html
+    gui: false
+    tags:
+      - pcap
+      - wireshark
+      - forensics
+      - network
+
+  - name: tcpdump
+    category: network
+    description: Command-line packet analyzer for bounded interface capture or PCAP inspection.
+    binary: tcpdump
+    package: tcpdump
+    license: BSD-3-Clause
+    redistributable: true
+    capabilities:
+      - packet_capture
+      - pcap_analysis
+    fixed_args:
+      - "-nn"
+    arg_terminator: false
+    risk: passive
+    risk_rules:
+      - arg: interface
+        value_pattern: ".+"
+        risk: active_safe
+        reason: Live packet capture attaches to a lab network interface using CAP_NET_RAW.
+    network: false
+    profile:
+      timeout_s: 120
+      memory_mb: 512
+      max_output_bytes: 2000000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc
+      capabilities:
+        - net_raw
+    args:
+      - name: read_pcap
+        type: path_read
+        flag: "-r"
+        description: Read packets from an existing capture file.
+      - name: interface
+        type: string
+        flag: "-i"
+        pattern: "^[A-Za-z0-9._-]{1,32}$"
+        description: Lab network interface name for bounded capture.
+      - name: count
+        type: int
+        flag: "-c"
+        min: 1
+        max: 5000
+        default: 100
+        description: Exit after receiving count packets.
+      - name: write_pcap
+        type: path_write
+        flag: "-w"
+        description: Write raw packets to workdir capture file.
+      - name: verbose
+        type: bool
+        flag: "-v"
+        description: Emit protocol header details (TTL, ID, length, options).
+    output:
+      format: text
+      parser: null
+      schema_desc: Per-packet timestamped protocol header lines and capture statistics.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "tcpdump version"
+      version_regex: "tcpdump version\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Captures bounded packet counts on authorized lab interfaces or inspects saved PCAP files with numeric resolution (-nn).
+    docs_url: https://www.tcpdump.org/manpages/tcpdump.1.html
+    gui: false
+    tags:
+      - pcap
+      - capture
+      - network
+
+  - name: wireshark
+    category: network
+    description: Interactive graphical network protocol analyzer for deep packet inspection.
+    binary: wireshark
+    package: wireshark
+    license: GPL-2.0-or-later
+    redistributable: true
+    capabilities:
+      - gui_packet_analyzer
+      - protocol_dissection
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 3600
+      memory_mb: 2048
+      network: false
+      sandbox: none
+    output:
+      format: text
+      parser: null
+      schema_desc: Interactive desktop GUI application; no structured stdout stream.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "Wireshark"
+      version_regex: "Wireshark\\s+([0-9]+(?:\\.[0-9A-Za-z_-]+)+)"
+    docs: Launch-only desktop GUI application for interactive PCAP inspection; never invoked autonomously by agents.
+    docs_url: https://www.wireshark.org/docs/
+    gui: true
+    tags:
+      - gui
+      - pcap
+      - network

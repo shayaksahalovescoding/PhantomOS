@@ -1,0 +1,28 @@
+[Unit]
+Description=PHANTOM OS Isolated Subprocess Execution Broker
+Documentation=file:///usr/share/doc/phantom-os/EXECUTION_SECURITY.md
+Before=phantom-api.service
+
+[Service]
+Type=simple
+User=root
+Group=phantom
+Environment=PHANTOM_CONFIG=/etc/phantom/phantom.yaml
+Environment=PHANTOM_DATA_DIR=/var/lib/phantom
+Environment=PYTHONUNBUFFERED=1
+RuntimeDirectory=phantom
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/phantom-executor
+Restart=on-failure
+RestartSec=2
+
+# Hardening compatible with bubblewrap/namespace spawning
+PrivateTmp=yes
+ProtectSystem=full
+ReadWritePaths=/var/lib/phantom /run/phantom
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN CAP_SYS_ADMIN CAP_SETUID CAP_SETGID CAP_DAC_OVERRIDE
+MemoryMax=4G
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target

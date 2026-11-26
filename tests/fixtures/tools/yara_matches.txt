@@ -1,0 +1,2 @@
+PhantomTestMarker [marker,test] [description="Detects phantom forensic marker"] /tmp/tmpdy2uzg8x/root/hello.txt
+0x0:$a: phantom forensic sample

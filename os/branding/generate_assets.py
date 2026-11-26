@@ -95,6 +95,10 @@ def wallpaper(w: int, h: int, name: str) -> None:
     img.save(out(name), optimize=True)
 
 
+def write_lf(path: Path, content: str) -> None:
+    path.write_text(content, encoding="utf-8", newline="\n")
+
+
 def grub_assets() -> None:
     base = "bootloaders/grub-pc/"
     backdrop(1920, 1080).save(out(base + "splash.png"), optimize=True)
@@ -107,7 +111,8 @@ def grub_assets() -> None:
         if suffix == "e":
             d.rectangle([6, 0, 7, 35], fill=(200, 16, 46, 255))
         im.save(out(f"{base}theme/select_{suffix}.png"))
-    out(base + "theme/theme.txt").write_text(
+    write_lf(
+        out(base + "theme/theme.txt"),
         """# PHANTOM OS GRUB theme
 desktop-image: "../splash.png"
 title-text: ""
@@ -144,7 +149,6 @@ terminal-border: "0"
     scrollbar = false
 }
 """,
-        encoding="utf-8",
     )
 
 
@@ -156,12 +160,13 @@ def plymouth_assets() -> None:
     im.save(out(base + "logo.png"))
     bar = Image.new("RGBA", (400, 4), CRIMSON + (255,))
     bar.save(out(base + "progress.png"))
-    out(base + "phantom.plymouth").write_text(
+    write_lf(
+        out(base + "phantom.plymouth"),
         "[Plymouth Theme]\nName=PHANTOM\nDescription=PHANTOM OS boot splash\nModuleName=script\n\n"
         "[script]\nImageDir=/usr/share/plymouth/themes/phantom\nScriptFile=/usr/share/plymouth/themes/phantom/phantom.script\n",
-        encoding="utf-8",
     )
-    out(base + "phantom.script").write_text(
+    write_lf(
+        out(base + "phantom.script"),
         """Window.SetBackgroundTopColor(0.031, 0.035, 0.047);
 Window.SetBackgroundBottomColor(0.086, 0.094, 0.114);
 logo.image = Image("logo.png");
@@ -178,7 +183,6 @@ fun progress_cb(duration, progress) {
 }
 Plymouth.SetBootProgressFunction(progress_cb);
 """,
-        encoding="utf-8",
     )
 
 
@@ -200,11 +204,11 @@ APP_ICONS = {
 
 def icons() -> None:
     theme = "usr/share/icons/Phantom/"
-    out(theme + "index.theme").write_text(
+    write_lf(
+        out(theme + "index.theme"),
         "[Icon Theme]\nName=Phantom\nComment=PHANTOM OS icon set\n"
         "Inherits=Flat-Remix-Blue-Dark,Flat-Remix-Blue,Adwaita,hicolor\nDirectories=scalable/apps\n\n"
         "[scalable/apps]\nSize=128\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=Applications\n",
-        encoding="utf-8",
     )
     hexpts = " ".join(f"{x:.1f},{y:.1f}" for x, y in hexagon(64, 64, 56))
     inner = " ".join(f"{x:.1f},{y:.1f}" for x, y in hexagon(64, 64, 33, rot=0))
@@ -215,7 +219,7 @@ def icons() -> None:
   <text x="64" y="73" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="26" fill="#E2E5EB">{mono}</text>
 </svg>
 """
-        out(f"{theme}scalable/apps/{name}.svg").write_text(svg, encoding="utf-8")
+        write_lf(out(f"{theme}scalable/apps/{name}.svg"), svg)
 
 
 def sounds() -> None:

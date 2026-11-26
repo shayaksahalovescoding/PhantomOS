@@ -1,0 +1,7 @@
+HTTP/1.0 200 OK
+Server: PhantomLabHTTP/1.0 
+Date: Wed, 25 Nov 2026 05:21:56 GMT
+Content-Type: application/json
+X-Frame-Options: DENY
+X-Phantom-Lab: kali-fixture
+

@@ -23,9 +23,13 @@ dev = ["pytest>=8", "pytest-asyncio>=0.23"]
 [project.scripts]
 phantom-api = "phantom.api.main:main"
 phantom-executor = "phantom.executor.main:main"
+phantom-scope = "phantom.policy.cli:main"
+phantom-desktop = "phantom_desktop.main:main"
+phantom-firstboot = "phantom_desktop.firstboot:main"
+phantom-estop = "phantom_desktop.estop_cli:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src", "desktop"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

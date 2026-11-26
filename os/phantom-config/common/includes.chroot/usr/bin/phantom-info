@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""PHANTOM OS System Information utility (`phantom-info`)."""
+from __future__ import annotations
+
+import json
+import os
+import platform
+import shutil
+import sys
+import urllib.request
+from pathlib import Path
+
+
+def read_kv(path: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if not path.is_file():
+        return out
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if "=" in line and not line.lstrip().startswith("#"):
+            k, v = line.split("=", 1)
+            out[k.strip()] = v.strip().strip('"')
+    return out
+
+
+def probe_json(url: str) -> dict | None:
+    try:
+        with urllib.request.urlopen(url, timeout=1.5) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+
+def collect() -> dict:
+    sysinfo = read_kv(Path("/etc/phantom/system-info"))
+    osrel = read_kv(Path("/etc/os-release"))
+    api_health = probe_json("http://127.0.0.1:8765/health")
+    ollama_ver = probe_json("http://127.0.0.1:11434/api/version")
+    return {
+        "distribution": sysinfo.get("DISTRIBUTION", osrel.get("NAME", platform.system())),
+        "release": sysinfo.get("RELEASE", osrel.get("VERSION_ID", "0.1.0")),
+        "codename": sysinfo.get("CODENAME", "Specter"),
+        "kernel": platform.release(),
+        "arch": platform.machine(),
+        "python": platform.python_version(),
+        "kvm_available": os.path.exists("/dev/kvm"),
+        "bwrap_installed": shutil.which("bwrap") is not None,
+        "ollama_binary": shutil.which("ollama"),
+        "ollama_daemon": ollama_ver.get("version") if ollama_ver else "offline",
+        "phantom_api": api_health.get("status") if api_health else "offline",
+    }
+
+
+def main() -> int:
+    info = collect()
+    if "--json" in sys.argv:
+        print(json.dumps(info, indent=2))
+        return 0
+    print(f"=== {info['distribution']} {info['release']} ({info['codename']}) ===")
+    for k in ("kernel", "arch", "python", "kvm_available", "bwrap_installed", "ollama_daemon", "phantom_api"):
+        print(f"  {k:<18}: {info[k]}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,4 @@
+// PHANTOM OS APT Signature Verification Enforcement
+APT::Get::AllowUnauthenticated "false";
+Acquire::AllowInsecureRepositories "false";
+Acquire::AllowDowngradeToInsecureRepositories "false";

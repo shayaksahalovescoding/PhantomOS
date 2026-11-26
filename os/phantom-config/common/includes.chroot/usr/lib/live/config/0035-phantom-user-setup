@@ -1,0 +1,21 @@
+#!/bin/sh
+# Grant the live workstation user read access to /var/lib/phantom/api.token (group `phantom`)
+# and access to local KVM/libvirt lab hypervisor sockets.
+set -u
+
+if [ -e /var/lib/live/config/phantom-user-setup ]; then
+    exit 0
+fi
+
+LIVE_U="${LIVE_USERNAME:-kali}"
+if id "$LIVE_U" >/dev/null 2>&1; then
+    for grp in phantom kvm libvirt; do
+        if getent group "$grp" >/dev/null 2>&1; then
+            usermod -a -G "$grp" "$LIVE_U" 2>/dev/null || true
+        fi
+    done
+fi
+
+mkdir -p /var/lib/live/config
+touch /var/lib/live/config/phantom-user-setup
+exit 0

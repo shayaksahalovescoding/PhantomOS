@@ -1,0 +1,9 @@
+## PHANTOM Modular Group: Network Analysis
+nmap
+wireshark
+tshark
+tcpdump
+netcat-traditional
+bind9-dnsutils
+whois
+traceroute

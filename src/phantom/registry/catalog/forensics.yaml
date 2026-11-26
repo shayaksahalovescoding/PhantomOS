@@ -1,0 +1,397 @@
+tools:
+  - name: autopsy
+    category: forensics
+    description: Graphical digital forensics platform and Sleuth Kit frontend for disk image investigation.
+    binary: autopsy
+    package: autopsy
+    license: Apache-2.0
+    redistributable: true
+    capabilities:
+      - gui_forensics
+      - disk_forensics
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 3600
+      memory_mb: 2048
+      network: false
+      sandbox: none
+    output:
+      format: text
+      parser: null
+      schema_desc: Interactive forensic browser GUI (launch-only).
+    verify:
+      argv: ["-V"]
+      expect_regex: "(?i)autopsy|sleuth"
+      version_regex: "([0-9]+\\.[0-9][0-9A-Za-z._-]*)"
+    docs: Graphical Sleuth Kit browser (gui=true). Not invoked directly by autonomous agents.
+    docs_url: https://www.sleuthkit.org/autopsy/
+    gui: true
+    tags: [forensics, gui, disk]
+
+  - name: fls
+    category: forensics
+    description: Lists file and directory names in a disk image or partition (Sleuth Kit), supporting mactime bodyfiles.
+    binary: fls
+    package: sleuthkit
+    license: CPL-1.0 / IPL-1.0
+    redistributable: true
+    capabilities:
+      - disk_forensics
+      - timeline
+      - file_listing
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 120
+      memory_mb: 512
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: recursive
+        type: bool
+        flag: "-r"
+        description: Recurse into subdirectories.
+      - name: deleted_only
+        type: bool
+        flag: "-d"
+        description: Display deleted entries only.
+      - name: bodyfile_prefix
+        type: string
+        flag: "-m"
+        pattern: "^/[A-Za-z0-9_./-]{0,64}$"
+        description: Emit mactime bodyfile format with mount prefix.
+      - name: offset
+        type: int
+        flag: "-o"
+        min: 0
+        max: 1000000000
+        description: Sector offset of filesystem inside disk image.
+      - name: image_path
+        type: path_read
+        required: true
+        positional: true
+        description: Disk or partition image path (read-only).
+    output:
+      format: text
+      parser: fls_bodyfile
+      schema_desc: Parsed Sleuth Kit file listing / MACB timeline bodyfile rows.
+    verify:
+      argv: ["-V"]
+      expect_regex: "The Sleuth Kit"
+      version_regex: "ver\\s+([0-9][0-9A-Za-z._-]*)"
+    docs: Read-only Sleuth Kit directory entry and timeline extractor.
+    docs_url: https://wiki.sleuthkit.org/index.php?title=Fls
+    gui: false
+    tags: [forensics, sleuthkit, timeline]
+
+  - name: mmls
+    category: forensics
+    description: Displays the partition layout of a volume system or disk image (Sleuth Kit).
+    binary: mmls
+    package: sleuthkit
+    license: CPL-1.0 / IPL-1.0
+    redistributable: true
+    capabilities:
+      - disk_forensics
+      - partition_table
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 256
+      max_output_bytes: 500000
+      network: false
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: image_path
+        type: path_read
+        required: true
+        positional: true
+        description: Disk image path to inspect partition table.
+    output:
+      format: text
+      parser: null
+      schema_desc: Partition table slots, start sectors, lengths, and filesystem descriptions.
+    verify:
+      argv: ["-V"]
+      expect_regex: "The Sleuth Kit"
+      version_regex: "ver\\s+([0-9][0-9A-Za-z._-]*)"
+    docs: Non-destructive partition layout inspector.
+    docs_url: https://wiki.sleuthkit.org/index.php?title=Mmls
+    gui: false
+    tags: [forensics, sleuthkit, partitions]
+
+  - name: icat
+    category: forensics
+    description: Extracts the contents of a file from a disk image by inode number (Sleuth Kit).
+    binary: icat
+    package: sleuthkit
+    license: CPL-1.0 / IPL-1.0
+    redistributable: true
+    capabilities:
+      - disk_forensics
+      - file_recovery
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 512
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: offset
+        type: int
+        flag: "-o"
+        min: 0
+        max: 1000000000
+        description: Sector offset of filesystem.
+      - name: image_path
+        type: path_read
+        required: true
+        positional: true
+        description: Disk image path.
+      - name: inode
+        type: string
+        required: true
+        positional: true
+        pattern: "^[0-9]+(?:-[0-9]+-[0-9]+)?$"
+        description: Target inode identifier.
+    output:
+      format: text
+      parser: null
+      schema_desc: Extracted file bytes (size-bounded by broker).
+    verify:
+      argv: ["-V"]
+      expect_regex: "The Sleuth Kit"
+      version_regex: "ver\\s+([0-9][0-9A-Za-z._-]*)"
+    docs: Extracts read-only inode data from forensic disk images.
+    gui: false
+    tags: [forensics, sleuthkit]
+
+  - name: istat
+    category: forensics
+    description: Displays metadata and block allocation details for a specific inode (Sleuth Kit).
+    binary: istat
+    package: sleuthkit
+    license: CPL-1.0 / IPL-1.0
+    redistributable: true
+    capabilities:
+      - disk_forensics
+      - file_metadata
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 256
+      max_output_bytes: 500000
+      network: false
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: offset
+        type: int
+        flag: "-o"
+        min: 0
+        max: 1000000000
+        description: Sector offset of filesystem.
+      - name: image_path
+        type: path_read
+        required: true
+        positional: true
+        description: Disk image path.
+      - name: inode
+        type: string
+        required: true
+        positional: true
+        pattern: "^[0-9]+(?:-[0-9]+-[0-9]+)?$"
+        description: Target inode identifier.
+    output:
+      format: text
+      parser: null
+      schema_desc: Inode ownership, timestamps, permissions, and block list.
+    verify:
+      argv: ["-V"]
+      expect_regex: "The Sleuth Kit"
+      version_regex: "ver\\s+([0-9][0-9A-Za-z._-]*)"
+    docs: Read-only inode metadata inspector.
+    gui: false
+    tags: [forensics, sleuthkit]
+
+  - name: mactime
+    category: forensics
+    description: Generates an ASCII/CSV chronological MACB timeline from a Sleuth Kit bodyfile.
+    binary: mactime
+    package: sleuthkit
+    license: CPL-1.0 / IPL-1.0
+    redistributable: true
+    capabilities:
+      - timeline
+      - disk_forensics
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 512
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: bodyfile
+        type: path_read
+        flag: "-b"
+        required: true
+        description: Bodyfile generated by fls -m.
+      - name: csv
+        type: bool
+        flag: "-d"
+        description: Emit comma-delimited output.
+      - name: timezone
+        type: string
+        flag: "-z"
+        pattern: "^[A-Za-z0-9_/+:-]{1,32}$"
+        default: UTC
+        description: Output timezone (default UTC).
+    output:
+      format: csv
+      parser: null
+      schema_desc: Sorted chronological timeline events.
+    verify:
+      argv: ["-V"]
+      expect_regex: "The Sleuth Kit|mactime"
+      version_regex: "([0-9]+\\.[0-9][0-9A-Za-z._-]*)"
+    docs: Converts Sleuth Kit bodyfiles into chronological forensic timelines.
+    gui: false
+    tags: [forensics, timeline]
+
+  - name: sha256sum
+    category: forensics
+    description: Computes and verifies SHA-256 cryptographic message digests for evidence files.
+    binary: sha256sum
+    package: coreutils
+    license: GPL-3.0-or-later
+    redistributable: true
+    capabilities:
+      - hash
+      - integrity_verify
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 256
+      max_output_bytes: 500000
+      network: false
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: path
+        type: path_read
+        required: true
+        positional: true
+        description: File path to hash.
+    output:
+      format: text
+      parser: sha256sum_text
+      schema_desc: List of {sha256, path} entries.
+    verify:
+      argv: ["--version"]
+      expect_regex: "sha256sum"
+      version_regex: "([0-9]+\\.[0-9]+)"
+    docs: Standard FIPS 180-4 SHA-256 digest computation utility.
+    gui: false
+    tags: [forensics, hash, coreutils]
+
+  - name: exiftool
+    category: forensics
+    description: Reads EXIF, XMP, PDF, Office, and document metadata tags cleanly as JSON.
+    binary: exiftool
+    package: libimage-exiftool-perl
+    license: Artistic-2.0 OR GPL-1.0-or-later
+    redistributable: true
+    capabilities:
+      - file_metadata
+      - document_inspection
+    fixed_args: ["-j"]
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 512
+      max_output_bytes: 1000000
+      network: false
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: path
+        type: path_read
+        required: true
+        positional: true
+        description: Evidence file path to inspect.
+    output:
+      format: json
+      parser: exiftool_json
+      schema_desc: Parsed metadata fields per inspected file.
+    verify:
+      argv: ["-ver"]
+      expect_regex: "^[0-9]+\\.[0-9]+"
+      version_regex: "^([0-9]+\\.[0-9]+)"
+    docs: Extracts structured JSON metadata without modifying source evidence files.
+    gui: false
+    tags: [forensics, metadata]
+
+  - name: volatility3
+    category: forensics
+    description: Memory dump forensics framework (not packaged in Kali apt; optional pip-installed vol binary).
+    binary: vol
+    package: null
+    license: Volatility-Software-License-1.0
+    redistributable: true
+    capabilities:
+      - memory_forensics
+      - process_forensics
+    arg_terminator: false
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 300
+      memory_mb: 2048
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read: [/usr, /lib, /lib64, /etc]
+    args:
+      - name: image_path
+        type: path_read
+        flag: "-f"
+        required: true
+        description: Memory image path.
+      - name: plugin
+        type: enum
+        required: true
+        positional: true
+        choices: [linux.pslist, linux.pstree, linux.bash, windows.pslist, windows.pstree, windows.netscan]
+        description: Volatility 3 read-only analysis plugin.
+    output:
+      format: text
+      parser: null
+      schema_desc: Volatility 3 plugin table output.
+    verify:
+      argv: ["-h"]
+      expect_regex: "(?i)volatility"
+      version_regex: "([0-9]+\\.[0-9][0-9A-Za-z._-]*)"
+    docs: Optional memory forensics tool; marked installed only when `vol` is discovered in PATH.
+    docs_url: https://volatility3.readthedocs.io/
+    gui: false
+    tags: [forensics, memory]

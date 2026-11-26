@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PHANTOM First-Boot Wizard
+Comment=Verify PHANTOM OS services, Ollama models, and lab scope readiness
+Exec=/usr/bin/phantom-desktop --firstboot-autostart
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

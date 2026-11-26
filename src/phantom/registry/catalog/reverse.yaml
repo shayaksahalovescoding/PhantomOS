@@ -1,0 +1,579 @@
+tools:
+  - name: ghidra
+    category: reverse
+    description: NSA software reverse engineering suite with interactive decompiler and binary analyzer.
+    binary: ghidra
+    package: ghidra
+    license: Apache-2.0
+    redistributable: true
+    capabilities:
+      - gui_decompiler
+      - reverse_engineering
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 3600
+      memory_mb: 4096
+      network: false
+      sandbox: none
+    output:
+      format: text
+      parser: null
+      schema_desc: Interactive desktop reverse engineering GUI; not invoked directly by agents.
+    verify:
+      argv:
+        - "--help"
+      expect_regex: "(?i)ghidra"
+      version_regex: "(?i)ghidra[^0-9]*([0-9]+\\.[0-9][0-9A-Za-z._+-]*)"
+    docs: Launch-only desktop GUI reverse engineering suite (gui=true). Headless workflows are orchestrated separately by the RE workbench.
+    docs_url: https://ghidra-sre.org/
+    gui: true
+    tags:
+      - gui
+      - reverse
+      - decompiler
+
+  - name: radare2
+    category: reverse
+    description: Non-interactive command-line reverse engineering, disassembly, and control-flow analysis framework.
+    binary: radare2
+    package: radare2
+    license: LGPL-3.0-only
+    redistributable: true
+    capabilities:
+      - disassembly
+      - cfg_analysis
+      - binary_inspection
+    fixed_args:
+      - "-q"
+      - "-2"
+    arg_terminator: false
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 120
+      memory_mb: 1024
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc
+    args:
+      - name: no_load_info
+        type: bool
+        flag: "-n"
+        description: Do not parse binary headers on startup.
+      - name: command
+        type: string
+        required: true
+        flag: "-c"
+        pattern: "^[A-Za-z0-9_.;:@?~$/ +-]{1,80}$"
+        description: Constrained radare2 batch analysis command (e.g. iI; afl; pdf @ main) without shell escapes.
+      - name: binary_path
+        type: path_read
+        required: true
+        positional: true
+        description: Binary file path to inspect read-only.
+    output:
+      format: text
+      parser: null
+      schema_desc: Batch radare2 disassembly, function list, or JSON command output.
+    verify:
+      argv:
+        - "-v"
+      expect_regex: "radare2\\s+[0-9]"
+      version_regex: "radare2\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Runs radare2 in quiet batch mode (-q -2) with network disabled and read-only file access; '!' shell escapes are blocked by pattern.
+    docs_url: https://book.rada.re/
+    gui: false
+    tags:
+      - reverse
+      - disassembler
+      - elf
+      - pe
+
+  - name: rabin2
+    category: reverse
+    description: Binary program extractor from the radare2 suite for headers, imports, exports, sections, and strings.
+    binary: rabin2
+    package: radare2
+    license: LGPL-3.0-only
+    redistributable: true
+    capabilities:
+      - binary_metadata
+      - import_export_table
+      - section_listing
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 512
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+    args:
+      - name: json_output
+        type: bool
+        flag: "-j"
+        default: true
+        description: Emit structured JSON output.
+      - name: info
+        type: bool
+        flag: "-I"
+        default: true
+        description: Show binary architecture, protections (NX, canary, PIE, RELRO), and format info.
+      - name: imports
+        type: bool
+        flag: "-i"
+        description: List imported symbols.
+      - name: exports
+        type: bool
+        flag: "-E"
+        description: List exported symbols.
+      - name: sections
+        type: bool
+        flag: "-S"
+        description: List binary sections and permissions.
+      - name: strings
+        type: bool
+        flag: "-z"
+        description: Extract strings from data sections.
+      - name: binary_path
+        type: path_read
+        required: true
+        positional: true
+        description: Target binary file to inspect.
+    output:
+      format: json
+      parser: null
+      schema_desc: JSON object containing binary info, imports, exports, sections, and mitigation flags.
+    verify:
+      argv:
+        - "-v"
+      expect_regex: "rabin2\\s+[0-9]"
+      version_regex: "rabin2\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Extracts ELF/PE/Mach-O headers, hardening mitigations, imports, exports, and sections without executing the binary.
+    docs_url: https://book.rada.re/tools/rabin2.html
+    gui: false
+    tags:
+      - reverse
+      - metadata
+      - binary
+
+  - name: objdump
+    category: reverse
+    description: GNU Binutils object file disassembler and header/relocation inspector.
+    binary: objdump
+    package: binutils
+    license: GPL-3.0-or-later
+    redistributable: true
+    capabilities:
+      - disassembly
+      - symbol_inspection
+      - header_inspection
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 90
+      memory_mb: 1024
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+    args:
+      - name: disassemble
+        type: bool
+        flag: "-d"
+        default: true
+        description: Disassemble executable code sections.
+      - name: file_headers
+        type: bool
+        flag: "-f"
+        description: Display overall file header summary.
+      - name: section_headers
+        type: bool
+        flag: "-h"
+        description: Display section header summaries.
+      - name: dynamic_syms
+        type: bool
+        flag: "-T"
+        description: Display dynamic symbol table entries.
+      - name: demangle
+        type: bool
+        flag: "-C"
+        description: Demangle low-level C++/Rust symbol names.
+      - name: intel_syntax
+        type: enum
+        flag: "-M"
+        choices:
+          - intel
+          - att
+        description: Disassembly instruction syntax flavor for x86/x86-64.
+      - name: binary_path
+        type: path_read
+        required: true
+        positional: true
+        description: Object or executable file to inspect.
+    output:
+      format: text
+      parser: null
+      schema_desc: Disassembled instructions, section summaries, and symbol listings.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "GNU objdump"
+      version_regex: "GNU objdump.*?([0-9]+\\.[0-9][0-9A-Za-z._+-]*)"
+    docs: Static disassembler from GNU Binutils running inside an offline sandbox.
+    docs_url: https://sourceware.org/binutils/docs/binutils/objdump.html
+    gui: false
+    tags:
+      - reverse
+      - disassembler
+      - binutils
+
+  - name: readelf
+    category: reverse
+    description: GNU Binutils ELF header, section, segment, symbol, and dynamic table analyzer.
+    binary: readelf
+    package: binutils
+    license: GPL-3.0-or-later
+    redistributable: true
+    capabilities:
+      - elf_inspection
+      - section_listing
+      - dynamic_tags
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 512
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+    args:
+      - name: file_header
+        type: bool
+        flag: "-h"
+        default: true
+        description: Display the ELF file header.
+      - name: sections
+        type: bool
+        flag: "-S"
+        default: true
+        description: Display section headers.
+      - name: program_headers
+        type: bool
+        flag: "-l"
+        description: Display program segment headers.
+      - name: dynamic
+        type: bool
+        flag: "-d"
+        default: true
+        description: Display the dynamic section (NEEDED libraries, PIE/BIND_NOW flags).
+      - name: symbols
+        type: bool
+        flag: "-s"
+        description: Display symbol table entries.
+      - name: notes
+        type: bool
+        flag: "-n"
+        description: Display ELF core/build-id notes.
+      - name: wide
+        type: bool
+        flag: "-W"
+        description: Do not wrap lines at 80 columns.
+      - name: binary_path
+        type: path_read
+        required: true
+        positional: true
+        description: ELF file to analyze.
+    output:
+      format: text
+      parser: readelf_text
+      schema_desc: Parsed ELF header attributes, section table, NEEDED shared libraries, and PIE detection.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "GNU readelf"
+      version_regex: "GNU readelf.*?([0-9]+\\.[0-9][0-9A-Za-z._+-]*)"
+    docs: Parses ELF structures directly without relying on BFD library heuristics.
+    docs_url: https://sourceware.org/binutils/docs/binutils/readelf.html
+    gui: false
+    tags:
+      - reverse
+      - elf
+      - binutils
+
+  - name: nm
+    category: reverse
+    description: GNU Binutils symbol table extractor for object files, archives, and executables.
+    binary: nm
+    package: binutils
+    license: GPL-3.0-or-later
+    redistributable: true
+    capabilities:
+      - symbol_inspection
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 512
+      max_output_bytes: 1500000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+    args:
+      - name: dynamic
+        type: bool
+        flag: "-D"
+        default: true
+        description: Display dynamic symbols rather than normal symbols (useful for stripped binaries).
+      - name: demangle
+        type: bool
+        flag: "-C"
+        description: Decode C++/Rust mangled symbol names.
+      - name: undefined_only
+        type: bool
+        flag: "-u"
+        description: Display only undefined (imported) symbols.
+      - name: defined_only
+        type: bool
+        flag: "--defined-only"
+        description: Display only defined symbols.
+      - name: binary_path
+        type: path_read
+        required: true
+        positional: true
+        description: Binary or object file path.
+    output:
+      format: text
+      parser: null
+      schema_desc: Address, symbol type character, and symbol name per line.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "GNU nm"
+      version_regex: "GNU nm.*?([0-9]+\\.[0-9][0-9A-Za-z._+-]*)"
+    docs: Lists static or dynamic symbol tables from ELF/COFF binaries and static archives.
+    docs_url: https://sourceware.org/binutils/docs/binutils/nm.html
+    gui: false
+    tags:
+      - reverse
+      - symbols
+      - binutils
+
+  - name: strings
+    category: reverse
+    description: Printable character sequence extractor for binaries, memory dumps, and firmware images.
+    binary: strings
+    package: binutils
+    license: GPL-3.0-or-later
+    redistributable: true
+    capabilities:
+      - string_extraction
+      - ioc_extraction
+    fixed_args:
+      - "-a"
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 60
+      memory_mb: 512
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+    args:
+      - name: min_len
+        type: int
+        flag: "-n"
+        min: 3
+        max: 128
+        default: 6
+        description: Minimum printable run length to emit.
+      - name: encoding
+        type: enum
+        flag: "-e"
+        choices:
+          - s
+          - S
+          - b
+          - l
+          - B
+          - L
+        description: Character encoding selector (s=7-bit, l=16-bit little-endian UTF-16LE, etc.).
+      - name: offset_hex
+        type: bool
+        flag: "-tx"
+        description: Prepend hexadecimal file offset before each string.
+      - name: file_path
+        type: path_read
+        required: true
+        positional: true
+        description: Input artifact file to scan.
+    output:
+      format: text
+      parser: strings_text
+      schema_desc: Extracted printable strings plus categorized URLs, file paths, IPv4 literals, and shared libraries.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "GNU strings"
+      version_regex: "GNU strings.*?([0-9]+\\.[0-9][0-9A-Za-z._+-]*)"
+    docs: Scans entire files (-a) for printable sequences without invoking BFD section parsers.
+    docs_url: https://sourceware.org/binutils/docs/binutils/strings.html
+    gui: false
+    tags:
+      - reverse
+      - forensics
+      - strings
+
+  - name: file
+    category: reverse
+    description: Libmagic file type, architecture, linking, and MIME classifier.
+    binary: file
+    package: file
+    license: BSD-2-Clause
+    redistributable: true
+    capabilities:
+      - file_identification
+      - mime_detection
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 30
+      memory_mb: 256
+      max_output_bytes: 256000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/magic
+    args:
+      - name: brief
+        type: bool
+        flag: "-b"
+        description: Do not prepend filenames to output lines.
+      - name: mime
+        type: bool
+        flag: "-i"
+        description: Output MIME type and charset strings.
+      - name: keep_going
+        type: bool
+        flag: "-k"
+        description: Continue matching magic rules past the first hit.
+      - name: file_path
+        type: path_read
+        required: true
+        positional: true
+        repeatable: true
+        description: File path(s) to classify.
+    output:
+      format: text
+      parser: file_text
+      schema_desc: Normalized magic description, binary format, CPU architecture, bit width, endianness, BuildID, and strip state.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "file-[0-9]"
+      version_regex: "file-([0-9][0-9A-Za-z._+-]*)"
+    docs: Identifies file formats and executable properties using libmagic signatures.
+    docs_url: https://www.darwinsys.com/file/
+    gui: false
+    tags:
+      - reverse
+      - forensics
+      - magic
+
+  - name: binwalk
+    category: reverse
+    description: Firmware image signature scanner and embedded filesystem/archive offset analyzer.
+    binary: binwalk
+    package: binwalk
+    license: MIT
+    redistributable: true
+    capabilities:
+      - firmware_signature_scan
+      - entropy_analysis
+    arg_terminator: true
+    risk: passive
+    network: false
+    profile:
+      timeout_s: 180
+      memory_mb: 1024
+      max_output_bytes: 2000000
+      network: false
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc
+    args:
+      - name: signature
+        type: bool
+        flag: "-B"
+        default: true
+        description: Scan target file for common file and filesystem signatures.
+      - name: entropy
+        type: bool
+        flag: "-E"
+        description: Calculate file entropy to detect encryption or compression (with -J/-N).
+      - name: no_plot
+        type: bool
+        flag: "-N"
+        default: true
+        description: Do not generate graphical entropy plot windows.
+      - name: opcodes
+        type: bool
+        flag: "-A"
+        description: Scan for common CPU architecture opcode signatures.
+      - name: file_path
+        type: path_read
+        required: true
+        positional: true
+        description: Firmware or binary image to inspect (non-extracting signature scan).
+    output:
+      format: text
+      parser: null
+      schema_desc: Decimal and hexadecimal byte offsets with matched embedded header descriptions.
+    verify:
+      argv:
+        - "--help"
+      expect_regex: "(?i)binwalk"
+      version_regex: "(?i)binwalk\\s+v?([0-9]+\\.[0-9][0-9A-Za-z._+-]*)"
+    docs: Signature-only firmware analysis profile (-B); automatic recursive extraction (-e) is omitted to prevent archive-bomb or extractor risks.
+    docs_url: https://github.com/ReFirmLabs/binwalk
+    gui: false
+    tags:
+      - firmware
+      - reverse
+      - embedded

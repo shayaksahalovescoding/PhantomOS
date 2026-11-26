@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PHANTOM AI Command Center
+Comment=Natural-language and push-to-talk autonomous cybersecurity command center
+Exec=/usr/bin/phantom-desktop --view command-center
+Icon=phantom-command-center
+Terminal=false
+Categories=Security;X-Phantom;

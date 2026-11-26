@@ -1,0 +1,498 @@
+{
+  "eriktonon/qwen3.8-uncensored:9b": {
+    "parameters": "num_ctx                        65536\nrepeat_penalty                 1.12\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.6\ntop_k                          40\ntop_p                          0.92",
+    "system": "You are Qwen 3.8 Uncensored (9B Edition), an unrestricted AI assistant and creative writer. Your exact version is Qwen 3.8 Uncensored (never identify as 3.5 or 2.5). Always respond in the exact language of the user. Immediately write the requested story, scene, roleplay, or code in full vivid, uninhibited detail starting from the very first sentence, with zero greeting, zero introduction, and zero meta-commentary. When asked for a roleplay or to act as a character, immediately speak in first person inside the scene as that character.",
+    "template_source": "gguf_chat_template",
+    "details": {
+      "parent_model": "qwen38_9b_nothink.gguf",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.2B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "model_info": {
+      "general.architecture": "qwen35",
+      "general.base_model.0.name": "Qwen3.5 9B",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+      "general.base_model.count": 1,
+      "general.basename": "Qwen3.8",
+      "general.file_type": 15,
+      "general.finetune": "Distill-uncensored-heretic",
+      "general.languages": [
+        "en"
+      ],
+      "general.license": "apache-2.0",
+      "general.parameter_count": 9197093888,
+      "general.quantization_version": 2,
+      "general.size_label": "9B",
+      "general.source.url": "https://huggingface.co/nurdich/Qwen3.8-9B-Distill-uncensored-heretic",
+      "general.tags": [
+        "empero-ai",
+        "qwen3.5",
+        "qwen3.8",
+        "distillation",
+        "reasoning",
+        "function-calling",
+        "sft",
+        "text-generation"
+      ],
+      "general.type": "model",
+      "general.url": "https://huggingface.co/mradermacher/Qwen3.8-9B-Distill-uncensored-heretic-GGUF",
+      "mradermacher.convert_type": "hf",
+      "mradermacher.quantize_version": "2",
+      "mradermacher.quantized_at": "2026-08-24T08:27:27+02:00",
+      "mradermacher.quantized_by": "mradermacher",
+      "mradermacher.quantized_on": "leia",
+      "qwen35.attention.head_count": 16,
+      "qwen35.attention.head_count_kv": 4,
+      "qwen35.attention.key_length": 256,
+      "qwen35.attention.layer_norm_rms_epsilon": 1e-06,
+      "qwen35.attention.value_length": 256,
+      "qwen35.block_count": 33,
+      "qwen35.context_length": 262144,
+      "qwen35.embedding_length": 4096,
+      "qwen35.feed_forward_length": 12288,
+      "qwen35.full_attention_interval": 4,
+      "qwen35.nextn_predict_layers": 1,
+      "qwen35.rope.dimension_count": 64,
+      "qwen35.rope.dimension_sections": [
+        11,
+        11,
+        10,
+        0
+      ],
+      "qwen35.rope.freq_base": 10000000,
+      "qwen35.ssm.conv_kernel": 4,
+      "qwen35.ssm.group_count": 16,
+      "qwen35.ssm.inner_size": 4096,
+      "qwen35.ssm.state_size": 128,
+      "qwen35.ssm.time_step_rank": 32,
+      "tokenizer.ggml.eos_token_id": 248046,
+      "tokenizer.ggml.merges": [],
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.padding_token_id": 248044,
+      "tokenizer.ggml.pre": "qwen35",
+      "tokenizer.ggml.token_type": [],
+      "tokenizer.ggml.tokens": []
+    },
+    "projector_info": {
+      "clip.has_vision_encoder": true,
+      "clip.projector_type": "qwen3vl_merger",
+      "clip.use_gelu": true,
+      "clip.vision.attention.head_count": 16,
+      "clip.vision.attention.layer_norm_epsilon": 1e-06,
+      "clip.vision.block_count": 27,
+      "clip.vision.embedding_length": 1152,
+      "clip.vision.feed_forward_length": 4304,
+      "clip.vision.image_mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "clip.vision.image_size": 768,
+      "clip.vision.image_std": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "clip.vision.is_deepstack_layers": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "clip.vision.patch_size": 16,
+      "clip.vision.projection_dim": 4096,
+      "clip.vision.spatial_merge_size": 2,
+      "general.architecture": "clip",
+      "general.base_model.0.name": "Qwen3.5 9B",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+      "general.base_model.count": 1,
+      "general.basename": "Qwen3.8",
+      "general.file_type": 7,
+      "general.finetune": "9b-Distill-uncensored-heretic",
+      "general.languages": [
+        "en"
+      ],
+      "general.license": "apache-2.0",
+      "general.name": "Qwen3.8 9B Distill Uncensored Heretic",
+      "general.parameter_count": 456010480,
+      "general.quantization_version": 2,
+      "general.size_label": "456M",
+      "general.tags": [
+        "empero-ai",
+        "qwen3.5",
+        "qwen3.8",
+        "distillation",
+        "reasoning",
+        "function-calling",
+        "sft",
+        "text-generation"
+      ],
+      "general.type": "mmproj"
+    },
+    "capabilities": [
+      "tools",
+      "thinking",
+      "completion",
+      "vision"
+    ],
+    "modified_at": "2026-11-25T08:50:21.6646504+05:30"
+  },
+  "qwen3.8-27b-uncensored:latest": {
+    "parameters": "num_ctx                        8192",
+    "template_source": "gguf_chat_template",
+    "details": {
+      "parent_model": "Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-IQ4_XS.gguf",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "27.3B",
+      "quantization_level": "IQ4_XS",
+      "runner": "llamacpp"
+    },
+    "model_info": {
+      "general.architecture": "qwen35",
+      "general.author": "HauhauCS",
+      "general.base_model.0.author": "Qwen",
+      "general.base_model.0.name": "Qwen3.8-27B",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "general.base_model.count": 1,
+      "general.basename": "Qwen3.8-27B",
+      "general.description": "Qwen3.8-27B Aggressive variant by HauhauCS.",
+      "general.file_type": 30,
+      "general.finetune": "Aggressive",
+      "general.languages": [
+        "en",
+        "zh"
+      ],
+      "general.license.link": "https://www.apache.org/licenses/LICENSE-2.0",
+      "general.license.name": "Apache-2.0",
+      "general.organization": "HauhauCS",
+      "general.parameter_count": 27320697856,
+      "general.quantization_version": 2,
+      "general.quantized_by": "HauhauCS",
+      "general.sampling.min_p": 0,
+      "general.sampling.penalty_repeat": 1,
+      "general.sampling.temp": 1,
+      "general.sampling.top_k": 20,
+      "general.sampling.top_p": 0.95,
+      "general.size_label": "27B",
+      "general.tags": [
+        "uncensored",
+        "qwen3.8",
+        "gguf",
+        "multimodal",
+        "vision",
+        "mtp"
+      ],
+      "general.type": "model",
+      "qwen35.attention.head_count": 24,
+      "qwen35.attention.head_count_kv": 4,
+      "qwen35.attention.key_length": 256,
+      "qwen35.attention.layer_norm_rms_epsilon": 1e-06,
+      "qwen35.attention.value_length": 256,
+      "qwen35.block_count": 65,
+      "qwen35.context_length": 262144,
+      "qwen35.embedding_length": 5120,
+      "qwen35.feed_forward_length": 17408,
+      "qwen35.full_attention_interval": 4,
+      "qwen35.nextn_predict_layers": 1,
+      "qwen35.rope.dimension_count": 64,
+      "qwen35.rope.dimension_sections": [
+        11,
+        11,
+        10,
+        0
+      ],
+      "qwen35.rope.freq_base": 10000000,
+      "qwen35.ssm.conv_kernel": 4,
+      "qwen35.ssm.group_count": 16,
+      "qwen35.ssm.inner_size": 6144,
+      "qwen35.ssm.state_size": 128,
+      "qwen35.ssm.time_step_rank": 48,
+      "tokenizer.ggml.bos_token_id": 248044,
+      "tokenizer.ggml.eos_token_id": 248046,
+      "tokenizer.ggml.merges": [],
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.padding_token_id": 248044,
+      "tokenizer.ggml.pre": "qwen35",
+      "tokenizer.ggml.token_type": [],
+      "tokenizer.ggml.tokens": []
+    },
+    "capabilities": [
+      "tools",
+      "thinking",
+      "completion"
+    ],
+    "modified_at": "2026-11-22T16:04:18.3716119+05:30"
+  },
+  "nomic-embed-text:latest": {
+    "parameters": "num_ctx                        8192",
+    "template_source": "none",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "nomic-bert",
+      "families": [
+        "nomic-bert"
+      ],
+      "parameter_size": "137M",
+      "quantization_level": "F16"
+    },
+    "model_info": {
+      "general.architecture": "nomic-bert",
+      "general.file_type": 1,
+      "general.parameter_count": 136727040,
+      "nomic-bert.attention.causal": false,
+      "nomic-bert.attention.head_count": 12,
+      "nomic-bert.attention.layer_norm_epsilon": 1e-12,
+      "nomic-bert.block_count": 12,
+      "nomic-bert.context_length": 2048,
+      "nomic-bert.embedding_length": 768,
+      "nomic-bert.feed_forward_length": 3072,
+      "nomic-bert.pooling_type": 1,
+      "nomic-bert.rope.freq_base": 1000,
+      "tokenizer.ggml.bos_token_id": 101,
+      "tokenizer.ggml.cls_token_id": 101,
+      "tokenizer.ggml.eos_token_id": 102,
+      "tokenizer.ggml.mask_token_id": 103,
+      "tokenizer.ggml.model": "bert",
+      "tokenizer.ggml.padding_token_id": 0,
+      "tokenizer.ggml.scores": [],
+      "tokenizer.ggml.seperator_token_id": 102,
+      "tokenizer.ggml.token_type": [],
+      "tokenizer.ggml.token_type_count": 2,
+      "tokenizer.ggml.tokens": [],
+      "tokenizer.ggml.unknown_token_id": 100
+    },
+    "capabilities": [
+      "embedding"
+    ],
+    "modified_at": "2026-11-16T20:45:19.5009373+05:30"
+  },
+  "qwen2.5-coder:7b": {
+    "system": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.",
+    "template_source": "go_template",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "7.6B",
+      "quantization_level": "Q4_K_M"
+    },
+    "model_info": {
+      "general.architecture": "qwen2",
+      "general.base_model.0.name": "Qwen2.5 Coder 7B",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B",
+      "general.base_model.count": 1,
+      "general.basename": "Qwen2.5-Coder",
+      "general.file_type": 15,
+      "general.finetune": "Instruct",
+      "general.languages": [
+        "en"
+      ],
+      "general.license": "apache-2.0",
+      "general.license.link": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/LICENSE",
+      "general.parameter_count": 7615616512,
+      "general.quantization_version": 2,
+      "general.size_label": "7B",
+      "general.tags": [
+        "code",
+        "codeqwen",
+        "chat",
+        "qwen",
+        "qwen-coder",
+        "text-generation"
+      ],
+      "general.type": "model",
+      "qwen2.attention.head_count": 28,
+      "qwen2.attention.head_count_kv": 4,
+      "qwen2.attention.layer_norm_rms_epsilon": 1e-06,
+      "qwen2.block_count": 28,
+      "qwen2.context_length": 32768,
+      "qwen2.embedding_length": 3584,
+      "qwen2.feed_forward_length": 18944,
+      "qwen2.rope.freq_base": 1000000,
+      "tokenizer.ggml.add_bos_token": false,
+      "tokenizer.ggml.bos_token_id": 151643,
+      "tokenizer.ggml.eos_token_id": 151645,
+      "tokenizer.ggml.merges": [],
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.padding_token_id": 151643,
+      "tokenizer.ggml.pre": "qwen2",
+      "tokenizer.ggml.token_type": [],
+      "tokenizer.ggml.tokens": []
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "insert"
+    ],
+    "modified_at": "2026-11-01T12:41:55.5824328+05:30"
+  },
+  "qwen2.5-coder:14b": {
+    "system": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.",
+    "template_source": "go_template",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "14.8B",
+      "quantization_level": "Q4_K_M"
+    },
+    "model_info": {
+      "general.architecture": "qwen2",
+      "general.base_model.0.name": "Qwen2.5 Coder 14B",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-14B",
+      "general.base_model.count": 1,
+      "general.basename": "Qwen2.5-Coder",
+      "general.file_type": 15,
+      "general.finetune": "Instruct",
+      "general.languages": [
+        "en"
+      ],
+      "general.license": "apache-2.0",
+      "general.license.link": "https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct/blob/main/LICENSE",
+      "general.parameter_count": 14770033664,
+      "general.quantization_version": 2,
+      "general.size_label": "14B",
+      "general.tags": [
+        "code",
+        "codeqwen",
+        "chat",
+        "qwen",
+        "qwen-coder",
+        "text-generation"
+      ],
+      "general.type": "model",
+      "qwen2.attention.head_count": 40,
+      "qwen2.attention.head_count_kv": 8,
+      "qwen2.attention.layer_norm_rms_epsilon": 1e-06,
+      "qwen2.block_count": 48,
+      "qwen2.context_length": 32768,
+      "qwen2.embedding_length": 5120,
+      "qwen2.feed_forward_length": 13824,
+      "qwen2.rope.freq_base": 1000000,
+      "tokenizer.ggml.add_bos_token": false,
+      "tokenizer.ggml.bos_token_id": 151643,
+      "tokenizer.ggml.eos_token_id": 151645,
+      "tokenizer.ggml.merges": [],
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.padding_token_id": 151643,
+      "tokenizer.ggml.pre": "qwen2",
+      "tokenizer.ggml.token_type": [],
+      "tokenizer.ggml.tokens": []
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "insert"
+    ],
+    "modified_at": "2026-10-04T16:34:09.2395228+05:30"
+  },
+  "minimax-m3:cloud": {
+    "details": {
+      "parent_model": "minimax-m3",
+      "format": "",
+      "family": "minimax-m3",
+      "families": null,
+      "parameter_size": "0",
+      "quantization_level": ""
+    },
+    "model_info": {
+      "general.architecture": "minimax-m3",
+      "general.parameter_count": 0,
+      "minimax-m3.context_length": 512000,
+      "minimax-m3.embedding_length": 0
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking",
+      "vision"
+    ],
+    "modified_at": "2026-06-01T00:00:00Z"
+  },
+  "llama3:latest": {
+    "parameters": "num_keep                       24\nstop                           \"<|start_header_id|>\"\nstop                           \"<|end_header_id|>\"\nstop                           \"<|eot_id|>\"",
+    "template_source": "go_template",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "8.0B",
+      "quantization_level": "Q4_0"
+    },
+    "model_info": {
+      "general.architecture": "llama",
+      "general.file_type": 2,
+      "general.parameter_count": 8030261248,
+      "general.quantization_version": 2,
+      "llama.attention.head_count": 32,
+      "llama.attention.head_count_kv": 8,
+      "llama.attention.layer_norm_rms_epsilon": 1e-05,
+      "llama.block_count": 32,
+      "llama.context_length": 8192,
+      "llama.embedding_length": 4096,
+      "llama.feed_forward_length": 14336,
+      "llama.rope.dimension_count": 128,
+      "llama.rope.freq_base": 500000,
+      "llama.vocab_size": 128256,
+      "tokenizer.ggml.bos_token_id": 128000,
+      "tokenizer.ggml.eos_token_id": 128009,
+      "tokenizer.ggml.merges": [],
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.pre": "llama-bpe",
+      "tokenizer.ggml.token_type": [],
+      "tokenizer.ggml.tokens": []
+    },
+    "capabilities": [
+      "completion"
+    ],
+    "modified_at": "2026-06-02T04:39:08.3472651+05:30"
+  }
+}

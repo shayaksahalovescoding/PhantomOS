@@ -1,0 +1,18 @@
+[{
+  "SourceFile": "/bin/ls",
+  "ExifToolVersion": 13.55,
+  "FileName": "ls",
+  "Directory": "/bin",
+  "FileSize": "167 kB",
+  "FileModifyDate": "2026:02:27 03:29:53+05:30",
+  "FileAccessDate": "2026:11:25 10:01:11+05:30",
+  "FileInodeChangeDate": "2026:08:23 13:10:11+05:30",
+  "FilePermissions": "-rwxr-xr-x",
+  "FileType": "ELF shared library",
+  "FileTypeExtension": "so",
+  "MIMEType": "application/octet-stream",
+  "CPUArchitecture": "64 bit",
+  "CPUByteOrder": "Little endian",
+  "ObjectFileType": "Shared object file",
+  "CPUType": "AMD x86-64"
+}]

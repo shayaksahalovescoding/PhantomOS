@@ -1,0 +1,342 @@
+tools:
+  - name: curl
+    category: web
+    description: HTTP/HTTPS client for header inspection, endpoint probing, and protocol diagnostics.
+    binary: curl
+    package: curl
+    license: curl
+    redistributable: true
+    capabilities:
+      - http_probe
+      - header_inspection
+      - tls_inspection
+    fixed_args:
+      - "-sS"
+    arg_terminator: true
+    risk: active_safe
+    risk_rules:
+      - arg: method
+        value_pattern: "^(?i:POST|PUT|PATCH)$"
+        risk: intrusive
+        reason: State-changing HTTP methods may modify application resources on target.
+      - arg: method
+        value_pattern: "^(?i:DELETE)$"
+        risk: destructive
+        reason: HTTP DELETE requests may remove target resources.
+    network: true
+    profile:
+      timeout_s: 60
+      memory_mb: 256
+      max_output_bytes: 1000000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/ssl
+        - /etc/resolv.conf
+    args:
+      - name: head_only
+        type: bool
+        flag: "-I"
+        default: true
+        description: Fetch HTTP response headers only.
+      - name: include_headers
+        type: bool
+        flag: "-i"
+        description: Include HTTP response headers before body output.
+      - name: follow_redirects
+        type: bool
+        flag: "-L"
+        description: Follow 3xx Location redirects.
+      - name: insecure_tls
+        type: bool
+        flag: "-k"
+        description: Allow self-signed lab TLS certificates.
+      - name: method
+        type: enum
+        flag: "-X"
+        choices:
+          - GET
+          - HEAD
+          - OPTIONS
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+        description: Explicit HTTP request method.
+      - name: max_time
+        type: int
+        flag: "--max-time"
+        min: 1
+        max: 60
+        default: 15
+        description: Maximum transfer duration in seconds.
+      - name: url
+        type: url
+        required: true
+        positional: true
+        is_target: true
+        description: Target HTTP or HTTPS URL.
+    output:
+      format: text
+      parser: curl_headers
+      schema_desc: Parsed HTTP status code, protocol version, redirect hops, headers, and security header posture.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "^curl\\s+[0-9]"
+      version_regex: "curl\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Executes HTTP/HTTPS requests without shell expansion; defaults to silent error-preserving header inspection (-sS -I).
+    docs_url: https://curl.se/docs/manpage.html
+    gui: false
+    tags:
+      - http
+      - web
+      - headers
+
+  - name: nikto
+    category: web
+    description: Web server configuration, dangerous file, and outdated software scanner.
+    binary: nikto
+    package: nikto
+    license: GPL-2.0-only
+    redistributable: true
+    capabilities:
+      - web_vuln_scan
+      - server_misconfig_check
+    arg_terminator: false
+    risk: intrusive
+    risk_rules:
+      - arg: tuning
+        value_pattern: "[456789abc]"
+        risk: intrusive
+        reason: Injection, remote file retrieval, and command execution test categories actively probe endpoints.
+    network: true
+    profile:
+      timeout_s: 900
+      memory_mb: 1024
+      max_output_bytes: 2000000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc
+        - /var/lib/nikto
+    args:
+      - name: target
+        type: host
+        required: true
+        flag: "-h"
+        is_target: true
+        description: Target web host or IP address.
+      - name: port
+        type: port
+        flag: "-p"
+        description: Target TCP port (default 80).
+      - name: ssl
+        type: bool
+        flag: "-ssl"
+        description: Force SSL/TLS mode on target port.
+      - name: tuning
+        type: string
+        flag: "-Tuning"
+        pattern: "^[0-9a-cx]{1,14}$"
+        description: Nikto scan tuning filter codes.
+      - name: maxtime
+        type: int
+        flag: "-maxtime"
+        min: 10
+        max: 900
+        default: 300
+        description: Maximum scan execution time in seconds.
+      - name: output_json
+        type: path_write
+        flag: "-o"
+        description: Output JSON report path inside workdir when paired with -Format json.
+    output:
+      format: json
+      parser: nikto_json
+      schema_desc: Normalized web server target metadata, banner, and discovered vulnerability findings.
+    verify:
+      argv:
+        - "-Version"
+      expect_regex: "(?i)nikto"
+      version_regex: "(?i)nikto[^0-9]*([0-9]+(?:\\.[0-9A-Za-z_-]+)+)"
+    docs: Active web server vulnerability scanner; classified intrusive because default checks send thousands of probe requests.
+    docs_url: https://github.com/sullo/nikto/wiki
+    gui: false
+    tags:
+      - web
+      - scanner
+      - misconfiguration
+
+  - name: whatweb
+    category: web
+    description: Web technology fingerprinter identifying CMS platforms, frameworks, headers, and server versions.
+    binary: whatweb
+    package: whatweb
+    license: GPL-2.0-or-later
+    redistributable: true
+    capabilities:
+      - web_fingerprinting
+      - tech_detection
+    fixed_args:
+      - "--color=never"
+    arg_terminator: true
+    risk: active_safe
+    risk_rules:
+      - arg: aggression
+        value_pattern: "^[34]$"
+        risk: intrusive
+        reason: Aggressive WhatWeb levels (3-4) send hundreds of plugin-specific HTTP requests per target.
+    network: true
+    profile:
+      timeout_s: 120
+      memory_mb: 512
+      max_output_bytes: 1000000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/ssl
+        - /etc/resolv.conf
+    args:
+      - name: aggression
+        type: int
+        flag: "-a"
+        min: 1
+        max: 4
+        default: 1
+        description: Aggression level from 1 (stealthy single request) to 4 (heavy).
+      - name: max_redirects
+        type: int
+        flag: "--max-redirects"
+        joiner: "="
+        min: 0
+        max: 10
+        default: 3
+        description: Maximum HTTP redirects to follow.
+      - name: target
+        type: url
+        required: true
+        positional: true
+        is_target: true
+        description: Target HTTP/HTTPS URL to fingerprint.
+    output:
+      format: text
+      parser: null
+      schema_desc: Detected web technologies, HTTP status codes, titles, and server plugin matches.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "WhatWeb version"
+      version_regex: "WhatWeb version\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Identifies web technologies using passive/stealthy level 1 probing by default.
+    docs_url: https://morningstarsecurity.com/research/whatweb
+    gui: false
+    tags:
+      - web
+      - fingerprint
+      - recon
+
+  - name: zaproxy
+    category: web
+    description: OWASP ZAP web application security testing proxy in command-line quick-scan mode.
+    binary: zaproxy
+    package: zaproxy
+    license: Apache-2.0
+    redistributable: true
+    capabilities:
+      - web_vuln_scan
+      - spider
+      - dast
+    fixed_args:
+      - "-cmd"
+    arg_terminator: false
+    risk: intrusive
+    network: true
+    profile:
+      timeout_s: 900
+      memory_mb: 2048
+      max_output_bytes: 2000000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc
+    args:
+      - name: quickurl
+        type: url
+        required: true
+        flag: "-quickurl"
+        is_target: true
+        description: Target URL for OWASP ZAP command-line quick assessment.
+      - name: quickout
+        type: path_write
+        flag: "-quickout"
+        description: Output report file path (.xml, .json, or .html) in task workdir.
+      - name: quickprogress
+        type: bool
+        flag: "-quickprogress"
+        default: true
+        description: Display progress bars in stdout.
+    output:
+      format: text
+      parser: null
+      schema_desc: Headless OWASP ZAP quick-scan progress log and alert summary.
+    verify:
+      argv:
+        - "-cmd"
+        - "-version"
+      expect_regex: "(?i)zap"
+      version_regex: "(?i)zap[^0-9]*([0-9]+(?:\\.[0-9A-Za-z_-]+)+)"
+    docs: Runs OWASP ZAP headless (-cmd) quick assessment against an authorized lab web application.
+    docs_url: https://www.zaproxy.org/docs/desktop/cmdline/
+    gui: false
+    tags:
+      - web
+      - dast
+      - owasp
+
+  - name: burpsuite
+    category: web
+    description: Graphical intercepting web proxy and manual HTTP testing suite (Community/Pro).
+    binary: burpsuite
+    package: burpsuite
+    license: Proprietary
+    redistributable: false
+    capabilities:
+      - gui_web_proxy
+      - manual_http_testing
+    risk: active_safe
+    network: true
+    profile:
+      timeout_s: 3600
+      memory_mb: 4096
+      network: true
+      sandbox: none
+    output:
+      format: text
+      parser: null
+      schema_desc: Interactive desktop GUI application; not callable by autonomous agents.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "(?i)burp"
+      version_regex: "(?i)([0-9]{4}\\.[0-9]+(?:\\.[0-9]+)*|[0-9]+\\.[0-9]+(?:\\.[0-9]+)*)"
+    docs: Proprietary PortSwigger GUI proxy; marked redistributable=false and launch-only (gui=true).
+    docs_url: https://portswigger.net/burp/documentation
+    gui: true
+    tags:
+      - gui
+      - web
+      - proxy
+      - proprietary

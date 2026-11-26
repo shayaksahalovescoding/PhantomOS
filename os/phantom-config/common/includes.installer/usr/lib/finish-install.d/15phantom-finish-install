@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs inside debian-installer at the end of installation (`finish-install.d`).
+# Adds newly created human operator accounts (UID >= 1000) in /target to `phantom`, `kvm`, and `libvirt`.
+set -u
+
+if [ -d /target ]; then
+    in-target sh -c '
+        for u in $(awk -F: "\$3 >= 1000 && \$3 < 60000 {print \$1}" /etc/passwd); do
+            for grp in phantom kvm libvirt; do
+                getent group "$grp" >/dev/null 2>&1 && usermod -a -G "$grp" "$u" || true
+            done
+        done
+    ' 2>/dev/null || true
+fi
+exit 0

@@ -1,0 +1,22 @@
+
+; <<>> DiG 9.20.27-2-Debian <<>> @127.0.0.1 -p 49540 +nocookie portal.lab.local A
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; WARNING: .local is reserved for Multicast DNS
+;; You are currently testing what happens when an mDNS query is leaked to DNS
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 2577
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;portal.lab.local.		IN	A
+
+;; ANSWER SECTION:
+portal.lab.local.	300	IN	A	10.10.20.15
+portal.lab.local.	300	IN	A	10.10.20.16
+
+;; Query time: 0 msec
+;; SERVER: 127.0.0.1#49540(127.0.0.1) (UDP)
+;; WHEN: Wed Nov 25 10:52:03 IST 2026
+;; MSG SIZE  rcvd: 66
+

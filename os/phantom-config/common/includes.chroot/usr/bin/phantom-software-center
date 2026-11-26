@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""PHANTOM Software & Tool Pack Center (`phantom-software-center`).
+
+Provides both CLI (`--list`, `--status`, `--install-group <name>`) and a PySide6 GUI for viewing
+and installing modular PHANTOM cybersecurity tool packs via APT with GPG signature enforcement.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+PACKS: dict[str, dict[str, object]] = {
+    "network-analysis": {
+        "title": "Network & Reconnaissance Pack",
+        "description": "Nmap, Wireshark, TShark, tcpdump, Netcat, DNS & WHOIS utilities.",
+        "packages": ["nmap", "wireshark", "tshark", "tcpdump", "netcat-traditional", "bind9-dnsutils", "whois", "traceroute"],
+    },
+    "web-security": {
+        "title": "Web Security Assessment Pack",
+        "description": "OWASP ZAP, Nikto, WhatWeb, and HTTP inspection utilities.",
+        "packages": ["nikto", "whatweb", "zaproxy", "curl"],
+    },
+    "digital-forensics": {
+        "title": "Digital Forensics & Incident Response Pack",
+        "description": "The Sleuth Kit, Autopsy, ExifTool, YARA, and ClamAV.",
+        "packages": ["sleuthkit", "autopsy", "libimage-exiftool-perl", "yara", "clamav"],
+    },
+    "reverse-engineering": {
+        "title": "Reverse Engineering Studio Pack",
+        "description": "Ghidra, Radare2, GNU Binutils, Binwalk, and file header tools.",
+        "packages": ["ghidra", "radare2", "binutils", "binwalk", "file"],
+    },
+    "osint-intel": {
+        "title": "OSINT & Domain Intelligence Pack",
+        "description": "theHarvester, Recon-ng, WHOIS, and DNS enumeration utilities.",
+        "packages": ["theharvester", "recon-ng", "whois", "bind9-dnsutils"],
+    },
+    "wireless-audit": {
+        "title": "Wireless Security Auditing Pack",
+        "description": "iw, wireless-tools, Aircrack-ng suite, and 802.11 capture analysis.",
+        "packages": ["iw", "wireless-tools", "aircrack-ng", "tshark"],
+    },
+}
+
+
+def dpkg_installed(pkg: str) -> bool:
+    if shutil.which("dpkg-query") is None:
+        return False
+    r = subprocess.run(["dpkg-query", "-W", "-f=${Status}", pkg], capture_output=True, text=True, check=False)
+    return "install ok installed" in r.stdout
+
+
+def pack_status() -> list[dict[str, object]]:
+    rows = []
+    for key, meta in PACKS.items():
+        pkgs = list(meta["packages"])  # type: ignore[arg-type]
+        present = [p for p in pkgs if dpkg_installed(p)]
+        rows.append(
+            {
+                "id": key,
+                "title": meta["title"],
+                "description": meta["description"],
+                "packages": pkgs,
+                "installed_count": len(present),
+                "total_count": len(pkgs),
+                "complete": len(present) == len(pkgs),
+            }
+        )
+    return rows
+
+
+def build_install_argv(group_id: str, as_root: bool) -> list[str]:
+    if group_id not in PACKS:
+        raise ValueError(f"unknown pack: {group_id}")
+    pkgs = list(PACKS[group_id]["packages"])  # type: ignore[arg-type]
+    apt_cmd = ["apt-get", "-o", "APT::Get::AllowUnauthenticated=false", "install", "-y", "--no-install-recommends", *pkgs]
+    if as_root:
+        return apt_cmd
+    if shutil.which("pkexec"):
+        return ["pkexec", *apt_cmd]
+    return ["sudo", *apt_cmd]
+
+
+def run_gui() -> int:
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import (
+        QApplication,
+        QHBoxLayout,
+        QHeaderView,
+        QLabel,
+        QMainWindow,
+        QMessageBox,
+        QPushButton,
+        QTableWidget,
+        QTableWidgetItem,
+        QVBoxLayout,
+        QWidget,
+    )
+
+    app = QApplication(sys.argv)
+    app.setStyleSheet(
+        "QWidget{background:#08090C;color:#E2E5EB;font-family:'DejaVu Sans',sans-serif;font-size:12px;}"
+        "QTableWidget{background:#12141A;border:1px solid #262932;gridline-color:#262932;}"
+        "QHeaderView::section{background:#16181D;color:#22D3EE;padding:6px;border:none;border-bottom:1px solid #C8102E;}"
+        "QPushButton{background:#C8102E;color:#FFF;border:none;padding:6px 14px;border-radius:3px;font-weight:bold;}"
+        "QPushButton:disabled{background:#262932;color:#7A808C;}"
+    )
+    win = QMainWindow()
+    win.setWindowTitle("PHANTOM OS — Software & Tool Pack Center")
+    win.resize(880, 480)
+    root = QWidget()
+    layout = QVBoxLayout(root)
+    hdr = QLabel("PHANTOM MODULAR CYBERSECURITY PACKAGES (APT GPG-VERIFIED)")
+    hdr.setStyleSheet("font-size:14px;font-weight:bold;color:#E2E5EB;padding:4px 0;")
+    layout.addWidget(hdr)
+
+    table = QTableWidget(0, 4)
+    table.setHorizontalHeaderLabels(["Pack", "Status", "Packages", "Action"])
+    table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+    table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+    layout.addWidget(table)
+
+    def populate() -> None:
+        rows = pack_status()
+        table.setRowCount(len(rows))
+        for idx, row in enumerate(rows):
+            table.setItem(idx, 0, QTableWidgetItem(str(row["title"])))
+            st = f"{row['installed_count']}/{row['total_count']} installed"
+            st_item = QTableWidgetItem(st)
+            st_item.setForeground(Qt.GlobalColor.green if row["complete"] else Qt.GlobalColor.cyan)
+            table.setItem(idx, 1, st_item)
+            table.setItem(idx, 2, QTableWidgetItem(", ".join(row["packages"])))  # type: ignore[arg-type]
+            btn = QPushButton("Installed" if row["complete"] else "Install Pack")
+            btn.setEnabled(not bool(row["complete"]))
+            gid = str(row["id"])
+            btn.clicked.connect(lambda _=False, g=gid: do_install(g))
+            w = QWidget()
+            hl = QHBoxLayout(w)
+            hl.setContentsMargins(4, 2, 4, 2)
+            hl.addWidget(btn)
+            table.setCellWidget(idx, 3, w)
+
+    def do_install(gid: str) -> None:
+        import os
+
+        argv = build_install_argv(gid, as_root=(hasattr(os, "geteuid") and os.geteuid() == 0))
+        res = subprocess.run(argv, capture_output=True, text=True, check=False)
+        if res.returncode == 0:
+            QMessageBox.information(win, "Pack Installed", f"Successfully installed {gid}.")
+        else:
+            QMessageBox.warning(win, "APT Error", (res.stderr or res.stdout)[-800:] or f"Exit {res.returncode}")
+        populate()
+
+    populate()
+    win.setCentralWidget(root)
+    win.show()
+    return app.exec()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="PHANTOM OS Software & Tool Pack Center")
+    ap.add_argument("--list", action="store_true", help="Print pack status JSON")
+    ap.add_argument("--install-group", metavar="ID", help="Install a modular pack via APT")
+    ap.add_argument("--dry-run", action="store_true", help="Print APT command without executing")
+    args = ap.parse_args()
+    if args.list:
+        print(json.dumps(pack_status(), indent=2))
+        return 0
+    if args.install_group:
+        import os
+
+        argv = build_install_argv(args.install_group, as_root=(hasattr(os, "geteuid") and os.geteuid() == 0))
+        if args.dry_run:
+            print(" ".join(argv))
+            return 0
+        return subprocess.run(argv, check=False).returncode
+    return run_gui()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

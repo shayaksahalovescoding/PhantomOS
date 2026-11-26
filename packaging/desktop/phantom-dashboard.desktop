@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PHANTOM Dashboard
+Comment=System, AI, GPU/VRAM, lab, and active investigation telemetry
+Exec=/usr/bin/phantom-desktop --view dashboard
+Icon=phantom-dashboard
+Terminal=false
+Categories=Security;System;X-Phantom;

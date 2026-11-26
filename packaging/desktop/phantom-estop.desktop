@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PHANTOM Emergency Stop
+Comment=Immediately terminate active PHANTOM subprocesses and halt execution
+Exec=/usr/bin/phantom-estop --reason "desktop emergency stop launcher"
+Icon=phantom
+Terminal=false
+Categories=Security;System;X-Phantom;

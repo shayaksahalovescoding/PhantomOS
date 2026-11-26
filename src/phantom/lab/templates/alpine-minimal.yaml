@@ -1,0 +1,15 @@
+name: alpine-minimal
+description: Minimal isolated x86_64 lab VM with deterministic offline bootable fallback
+ram_mb: 128
+vcpus: 1
+disk_gb: 1
+network_mode: user
+default_cidr: 10.240.10.0/24
+exposed_ports:
+  - 22
+requires_import: false
+allow_tiny_fallback: true
+tags:
+  - minimal
+  - baseline
+  - smoke-test

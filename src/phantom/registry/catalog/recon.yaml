@@ -1,0 +1,337 @@
+tools:
+  - name: nmap
+    category: recon
+    description: Network discovery, port scanning, and service/version detection utility emitting XML to stdout.
+    binary: nmap
+    package: nmap
+    license: NPSL-0.95
+    redistributable: true
+    capabilities:
+      - port_scan
+      - service_detection
+      - host_discovery
+      - os_fingerprinting
+    fixed_args:
+      - "-oX"
+      - "-"
+    arg_terminator: true
+    risk: active_safe
+    risk_rules:
+      - arg: scripts
+        value_pattern: "(^|,)(exploit|brute|intrusive|vuln|auth|fuzzer)"
+        risk: intrusive
+        reason: NSE intrusive, brute-force, or vulnerability validation scripts may disturb target services.
+      - arg: scripts
+        value_pattern: "(^|,)(dos|flood|crash)"
+        risk: destructive
+        reason: NSE denial-of-service or crash scripts may disrupt availability.
+      - arg: aggressive
+        value_pattern: "^(?i:true|1)$"
+        risk: intrusive
+        reason: Aggressive scan mode (-A) enables OS detection, traceroute, and default NSE scripts.
+      - arg: udp_scan
+        value_pattern: "^(?i:true|1)$"
+        risk: intrusive
+        reason: UDP scanning generates elevated packet volume and ICMP load.
+      - arg: timing
+        value_pattern: "^T?5$"
+        risk: intrusive
+        reason: Insane timing template (-T5) floods targets and degrades accuracy.
+    network: true
+    profile:
+      timeout_s: 600
+      memory_mb: 1024
+      max_output_bytes: 2000000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/resolv.conf
+        - /etc/services
+        - /etc/protocols
+      capabilities:
+        - net_raw
+    args:
+      - name: service_version
+        type: bool
+        flag: "-sV"
+        description: Probe open ports to determine service/version info.
+      - name: tcp_connect
+        type: bool
+        flag: "-sT"
+        description: TCP connect scan (non-privileged).
+      - name: skip_ping
+        type: bool
+        flag: "-Pn"
+        description: Treat host as online without ICMP discovery.
+      - name: ports
+        type: portspec
+        flag: "-p"
+        description: Port list or range (e.g. 22,80,8000-8100).
+      - name: timing
+        type: enum
+        flag: "-T"
+        joiner: ""
+        choices: ["1", "2", "3", "4", "5", "T1", "T2", "T3", "T4", "T5"]
+        description: Timing template.
+      - name: scripts
+        type: string
+        flag: "--script"
+        joiner: "="
+        pattern: "^[A-Za-z0-9_,.-]{1,120}$"
+        description: NSE script or category list.
+      - name: aggressive
+        type: bool
+        flag: "-A"
+        description: Aggressive detection (escalates risk to intrusive).
+      - name: udp_scan
+        type: bool
+        flag: "-sU"
+        description: UDP port scan (escalates risk to intrusive).
+      - name: target
+        type: host
+        required: true
+        positional: true
+        is_target: true
+        description: Authorized target IP, hostname, or CIDR.
+    output:
+      format: xml
+      parser: nmap_xml
+      schema_desc: Normalized host list with addresses, hostnames, port states, service banners, scripts, and run summary.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "Nmap version"
+      version_regex: "Nmap version\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Runs Nmap with XML output on stdout (-oX -). Supports TCP connect, SYN, UDP, version detection, and constrained NSE categories.
+    docs_url: https://nmap.org/book/man.html
+    gui: false
+    tags:
+      - recon
+      - scanner
+      - tcp
+      - udp
+
+  - name: dig
+    category: recon
+    description: DNS lookup utility for querying authoritative and recursive name servers.
+    binary: dig
+    package: bind9-dnsutils
+    license: MPL-2.0
+    redistributable: true
+    capabilities:
+      - dns_lookup
+      - passive_recon
+    arg_terminator: false
+    risk: passive
+    risk_rules:
+      - arg: qtype
+        value_pattern: "^(?i:AXFR|IXFR)$"
+        risk: active_safe
+        reason: Zone transfer queries request complete zone contents from a nameserver.
+    network: true
+    profile:
+      timeout_s: 30
+      memory_mb: 256
+      max_output_bytes: 512000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/resolv.conf
+    args:
+      - name: name
+        type: host
+        required: true
+        flag: "-q"
+        is_target: true
+        description: Domain name or host to query.
+      - name: qtype
+        type: enum
+        flag: "-t"
+        choices:
+          - A
+          - AAAA
+          - CNAME
+          - MX
+          - NS
+          - TXT
+          - SOA
+          - PTR
+          - SRV
+          - CAA
+          - AXFR
+        default: A
+        description: DNS resource record type.
+      - name: short
+        type: bool
+        flag: "+short"
+        description: Emit terse record values only.
+      - name: tcp
+        type: bool
+        flag: "+tcp"
+        description: Query over TCP instead of UDP.
+    output:
+      format: text
+      parser: dig_text
+      schema_desc: Parsed DNS header status, flags, question, answer/authority/additional RR sets, and query latency.
+    verify:
+      argv:
+        - "-v"
+      expect_regex: "DiG\\s+[0-9]"
+      version_regex: "DiG\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Queries DNS records using BIND dig without shell interpolation. Note dig rejects '--' option terminators so -q/-t flags are used.
+    docs_url: https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility
+    gui: false
+    tags:
+      - dns
+      - recon
+      - passive
+
+  - name: host
+    category: recon
+    description: Simple DNS lookup utility for forward and reverse resolution.
+    binary: host
+    package: bind9-dnsutils
+    license: MPL-2.0
+    redistributable: true
+    capabilities:
+      - dns_lookup
+      - reverse_dns
+    arg_terminator: false
+    risk: passive
+    risk_rules:
+      - arg: zone_transfer
+        value_pattern: "^(?i:true|1)$"
+        risk: active_safe
+        reason: Zone transfer (-l) enumerates entire DNS zones.
+    network: true
+    profile:
+      timeout_s: 30
+      memory_mb: 256
+      max_output_bytes: 256000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/resolv.conf
+    args:
+      - name: qtype
+        type: enum
+        flag: "-t"
+        choices:
+          - A
+          - AAAA
+          - MX
+          - NS
+          - TXT
+          - SOA
+          - PTR
+          - CNAME
+        description: Resource record type to query.
+      - name: verbose
+        type: bool
+        flag: "-v"
+        description: Enable verbose dig-like output.
+      - name: zone_transfer
+        type: bool
+        flag: "-l"
+        description: List all hosts in a domain via AXFR.
+      - name: wait_seconds
+        type: int
+        flag: "-W"
+        min: 1
+        max: 30
+        default: 5
+        description: Seconds to wait for a reply.
+      - name: target
+        type: host
+        required: true
+        positional: true
+        is_target: true
+        description: Hostname or IP address to resolve.
+    output:
+      format: text
+      parser: null
+      schema_desc: Plain-text forward or reverse DNS resolution summary lines.
+    verify:
+      argv:
+        - "-V"
+      expect_regex: "host\\s+[0-9]"
+      version_regex: "host\\s+([0-9][0-9A-Za-z._+-]*)"
+    docs: Performs forward and reverse DNS lookups via BIND host.
+    docs_url: https://bind9.readthedocs.io/en/latest/manpages.html#host-dns-lookup-utility
+    gui: false
+    tags:
+      - dns
+      - recon
+      - passive
+
+  - name: whois
+    category: recon
+    description: RFC 3912 client querying domain registration and IP allocation directories.
+    binary: whois
+    package: whois
+    license: GPL-2.0-or-later
+    redistributable: true
+    capabilities:
+      - whois_lookup
+      - passive_recon
+      - asn_lookup
+    arg_terminator: true
+    risk: passive
+    network: true
+    profile:
+      timeout_s: 30
+      memory_mb: 256
+      max_output_bytes: 512000
+      network: true
+      sandbox: bwrap
+      allow_read:
+        - /usr
+        - /lib
+        - /lib64
+        - /etc/resolv.conf
+        - /etc/services
+    args:
+      - name: server
+        type: host
+        flag: "-h"
+        description: Explicit WHOIS referral server hostname.
+      - name: port
+        type: port
+        flag: "-p"
+        description: WHOIS server port (default 43).
+      - name: no_recursion
+        type: bool
+        flag: "-H"
+        description: Hide legal disclaimers in output where supported.
+      - name: target
+        type: host
+        required: true
+        positional: true
+        is_target: true
+        description: Domain name or IP literal to query.
+    output:
+      format: text
+      parser: whois_text
+      schema_desc: Normalized registrar, organization, netrange/CIDR, nameservers, dates, and contact emails.
+    verify:
+      argv:
+        - "--version"
+      expect_regex: "(?i)version\\s+[0-9]"
+      version_regex: "(?i)version\\s+([0-9]+(?:\\.[0-9A-Za-z_-]+)+)"
+    docs: Queries regional internet registries (ARIN/RIPE/APNIC) and TLD WHOIS servers.
+    docs_url: https://github.com/rfc1036/whois
+    gui: false
+    tags:
+      - whois
+      - osint
+      - recon
+      - passive

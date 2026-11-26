@@ -1,0 +1,41 @@
+/* PHANTOM OS GTK3 Workstation Theme Override (Obsidian / Crimson / Cyan) */
+@define-color phantom_bg #08090C;
+@define-color phantom_panel #12141A;
+@define-color phantom_surface #16181D;
+@define-color phantom_border #262932;
+@define-color phantom_crimson #C8102E;
+@define-color phantom_cyan #22D3EE;
+@define-color phantom_text #E2E5EB;
+
+.xfce4-panel {
+    background-color: @phantom_panel;
+    border-bottom: 1px solid @phantom_crimson;
+    color: @phantom_text;
+}
+
+.xfce4-panel button {
+    border-radius: 3px;
+    color: @phantom_text;
+}
+
+.xfce4-panel button:checked,
+.xfce4-panel button:hover {
+    background-color: rgba(200, 16, 46, 0.24);
+    border-bottom: 2px solid @phantom_cyan;
+}
+
+window.background, dialog.background {
+    background-color: @phantom_surface;
+    color: @phantom_text;
+}
+
+headerbar {
+    background-image: none;
+    background-color: @phantom_panel;
+    border-bottom: 1px solid @phantom_border;
+}
+
+selection, *:selected {
+    background-color: @phantom_crimson;
+    color: #FFFFFF;
+}

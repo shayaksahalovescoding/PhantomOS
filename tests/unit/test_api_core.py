@@ -85,7 +85,7 @@ def test_missing_modules_degrade_status_not_crash(tmp_path):
 def test_sse_stream_delivers_published_events(env):
     svc, c, h = env
     svc.events.publish("task.state", id="t1")
-    with c.stream("GET", "/v1/events?prefix=task.", headers=h) as r:
+    with c.stream("GET", "/v1/events?prefix=task.&max_events=1", headers=h) as r:
         assert r.status_code == 200
         for line in r.iter_lines():
             if line.startswith("data:"):

@@ -1,0 +1,19 @@
+name: metasploitable-lab
+description: Multi-service vulnerable assessment target VM (requires user-imported verified image)
+ram_mb: 2048
+vcpus: 2
+disk_gb: 16
+network_mode: bridge
+default_cidr: 10.240.40.0/24
+exposed_ports:
+  - 21
+  - 22
+  - 80
+  - 445
+  - 3306
+requires_import: true
+allow_tiny_fallback: false
+tags:
+  - network
+  - multi-service
+  - lab-target

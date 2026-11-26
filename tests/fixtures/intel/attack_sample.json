@@ -1,0 +1,30 @@
+{
+  "type": "bundle",
+  "id": "bundle--phantom-sample",
+  "objects": [
+    {
+      "type": "course-of-action",
+      "id": "course-of-action--m1047",
+      "name": "Audit",
+      "external_references": [{"source_name": "mitre-attack", "external_id": "M1047"}]
+    },
+    {
+      "type": "attack-pattern",
+      "id": "attack-pattern--t1595",
+      "name": "Active Scanning",
+      "description": "Adversaries may execute active reconnaissance scans to gather information.",
+      "kill_chain_phases": [{"kill_chain_name": "mitre-attack", "phase_name": "reconnaissance"}],
+      "x_mitre_platforms": ["PRE"],
+      "x_mitre_detection": "Monitor firewall and IDS logs for port sweeps.",
+      "x_mitre_is_subtechnique": false,
+      "external_references": [{"source_name": "mitre-attack", "external_id": "T1595", "url": "https://attack.mitre.org/techniques/T1595"}]
+    },
+    {
+      "type": "relationship",
+      "id": "relationship--r1",
+      "relationship_type": "mitigates",
+      "source_ref": "course-of-action--m1047",
+      "target_ref": "attack-pattern--t1595"
+    }
+  ]
+}

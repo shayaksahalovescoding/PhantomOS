@@ -1,0 +1,39 @@
+[Unit]
+Description=PHANTOM OS Central Intelligence & API Service
+Documentation=file:///usr/share/doc/phantom-os/SYSTEM_ARCHITECTURE.md
+After=network.target phantom-executor.service ollama.service
+Wants=phantom-executor.service
+
+[Service]
+Type=simple
+User=phantom
+Group=phantom
+Environment=PHANTOM_CONFIG=/etc/phantom/phantom.yaml
+Environment=PHANTOM_DATA_DIR=/var/lib/phantom
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/var/lib/phantom
+ExecStart=/usr/bin/phantom-api
+Restart=on-failure
+RestartSec=3
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+# Systemd Sandboxing & Privilege Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/var/lib/phantom
+ReadOnlyPaths=/etc/phantom
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+MemoryMax=2G
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

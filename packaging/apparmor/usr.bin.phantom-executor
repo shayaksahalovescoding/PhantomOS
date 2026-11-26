@@ -1,0 +1,27 @@
+# AppArmor profile for PHANTOM Execution Broker (/usr/bin/phantom-executor)
+#include <tunables/global>
+
+profile phantom-executor /usr/bin/phantom-executor {
+  #include <abstractions/base>
+  #include <abstractions/python>
+
+  capability net_raw,
+  capability net_admin,
+  capability sys_admin,
+  capability setuid,
+  capability setgid,
+  capability dac_override,
+
+  /usr/bin/python3* ix,
+  /usr/bin/bwrap Px -> phantom-sandbox,
+  /usr/lib/python3/** r,
+  /etc/phantom/** r,
+  /var/lib/phantom/work/** rwk,
+  /var/lib/phantom/halted.flag rwk,
+  /run/phantom/executor.sock rw,
+  /tmp/** rwk,
+}
+
+profile phantom-sandbox /usr/bin/bwrap flags=(unconfined) {
+  #include <abstractions/base>
+}

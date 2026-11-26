@@ -1,0 +1,15 @@
+#!/bin/sh
+# Fix absolute symlinks in /etc/apt/trusted.gpg.d/ (e.g. kali-archive-keyring.gpg ->
+# /usr/share/keyrings/kali-archive-keyring.pgp) so `lb installer_debian-installer`'s
+# `cp -L chroot/etc/apt/trusted.gpg.d/*` from outside the chroot resolves inside chroot.
+set -eu
+
+for f in /etc/apt/trusted.gpg.d/*; do
+    if [ -L "$f" ]; then
+        target="$(readlink -f "$f" 2>/dev/null || true)"
+        if [ -n "$target" ] && [ -f "$target" ]; then
+            rm -f "$f"
+            cp -a "$target" "$f"
+        fi
+    fi
+done

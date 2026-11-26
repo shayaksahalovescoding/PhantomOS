@@ -3,11 +3,10 @@
 # (which rebuilds the initramfs, so Plymouth changes made here are picked up).
 set -eu
 
-# --- os-release: divert the packaged file so base-files upgrades don't revert it.
-# ID_LIKE keeps kali/debian so tooling that tests ID_LIKE still behaves.
-# NOTE: ID is "phantom". Verify kali-* scripts that grep ID=kali during the ISO boot test.
+# --- os-release: divert with --no-rename (Essential package safety), keeping original backup.
 if [ ! -e /usr/lib/os-release.kali-orig ]; then
-    dpkg-divert --quiet --local --rename --divert /usr/lib/os-release.kali-orig --add /usr/lib/os-release
+    cp -a /usr/lib/os-release /usr/lib/os-release.kali-orig || true
+    dpkg-divert --quiet --local --no-rename --divert /usr/lib/os-release.kali-orig --add /usr/lib/os-release || true
 fi
 cat > /usr/lib/os-release <<'EOF'
 PRETTY_NAME="PHANTOM OS 0.1 (Kali Rolling base)"
@@ -17,27 +16,61 @@ VERSION_ID="0.1"
 VERSION_CODENAME="kali-rolling"
 ID=phantom
 ID_LIKE="kali debian"
-HOME_URL="https://example.invalid/phantom-os"
-SUPPORT_URL="https://example.invalid/phantom-os/support"
-BUG_REPORT_URL="https://example.invalid/phantom-os/issues"
+HOME_URL="https://phantom-os.local/"
+SUPPORT_URL="https://phantom-os.local/docs"
+BUG_REPORT_URL="https://phantom-os.local/issues"
 ANSI_COLOR="1;31"
 LOGO=phantom
 EOF
 ln -sf ../usr/lib/os-release /etc/os-release
 
-# --- issue banners
-printf 'PHANTOM OS 0.1 \\n \\l\n\n' > /etc/issue
-printf 'PHANTOM OS 0.1\n' > /etc/issue.net
+# --- PHANTOM system information file
+mkdir -p /etc/phantom
+cat > /etc/phantom/system-info <<'EOF'
+DISTRIBUTION="PHANTOM OS"
+RELEASE="0.1.0"
+CODENAME="Specter"
+BASE="Kali GNU/Linux Rolling (amd64)"
+EDITION="AI-Native Cybersecurity Workstation"
+DEFAULT_AUTONOMY="lab"
+API_BIND="127.0.0.1:8765"
+EOF
+
+# --- issue banners & MOTD
+printf 'PHANTOM OS 0.1 (Specter) \\n \\l\n\n' > /etc/issue
+printf 'PHANTOM OS 0.1 (Specter)\n' > /etc/issue.net
+cat > /etc/motd <<'EOF'
+  ____  _   _    _    _   _ _____ ___  __  __    ___  ____
+ |  _ \| | | |  / \  | \ | |_   _/ _ \|  \/  |  / _ \/ ___|
+ | |_) | |_| | / _ \ |  \| | | || | | | |\/| | | | | \___ \
+ |  __/|  _  |/ ___ \| |\  | | || |_| | |  | | | |_| |___) |
+ |_|   |_| |_/_/   \_\_| \_| |_| \___/|_|  |_|  \___/|____/
+ AI-Native Cybersecurity Operating System — Authorized Lab Workstation
+EOF
+
+# --- Strip any accidental CRLF in overlaid text assets before Plymouth/LightDM read them
+find /usr/share/plymouth/themes/phantom /usr/share/icons/Phantom /etc/lightdm /usr/lib/phantom \
+    -type f \( -name '*.plymouth' -o -name '*.script' -o -name '*.theme' -o -name '*.svg' -o -name '*.conf' -o -name 'phantom-*' \) \
+    -exec sed -i 's/\r$//' {} + 2>/dev/null || true
 
 # --- Plymouth theme (initramfs is rebuilt by kali-hacks.chroot afterwards)
-if command -v plymouth-set-default-theme >/dev/null 2>&1; then
-    plymouth-set-default-theme phantom
+if command -v plymouth-set-default-theme >/dev/null 2>&1 && [ -f /usr/share/plymouth/themes/phantom/phantom.plymouth ]; then
+    plymouth-set-default-theme phantom || echo "warning: plymouth-set-default-theme returned non-zero"
 fi
 
 # --- GRUB branding for the installed system
 if [ -f /etc/default/grub ]; then
     sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="PHANTOM OS"/' /etc/default/grub || true
     grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub || echo 'GRUB_DISTRIBUTOR="PHANTOM OS"' >> /etc/default/grub
+fi
+
+# --- Enable PHANTOM systemd services if installed via phantom-os.deb
+if command -v systemctl >/dev/null 2>&1; then
+    for unit in phantom-executor.service phantom-api.service; do
+        if [ -f "/lib/systemd/system/$unit" ] || [ -f "/usr/lib/systemd/system/$unit" ]; then
+            systemctl enable "$unit" || true
+        fi
+    done
 fi
 
 # --- icon theme cache

@@ -1,0 +1,305 @@
+{
+  "source": "bootstrap",
+  "version": "2025.01-bootstrap",
+  "provenance": "Curated offline reference subset compiled from public NVD CVE 2.0, CISA KEV, MITRE ATT&CK Enterprise STIX 2.1, and OWASP Top 10 (2021) publications.",
+  "cves": [
+    {
+      "cve_id": "CVE-2021-44228",
+      "published": "2021-12-10T10:15:09.143",
+      "last_modified": "2023-11-07T03:39:36.750",
+      "cvss_score": 10.0,
+      "cvss_severity": "CRITICAL",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "description": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints.",
+      "cwes": ["CWE-502", "CWE-917"],
+      "cpe_matches": ["cpe:2.3:a:apache:log4j:*:*:*:*:*:*:*:*"],
+      "affected_products": ["apache:log4j"],
+      "references": [
+        "https://logging.apache.org/log4j/2.x/security.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"
+      ],
+      "in_kev": true,
+      "kev_date_added": "2021-12-10",
+      "kev_due_date": "2021-12-24",
+      "kev_action": "Apply updates per vendor instructions."
+    },
+    {
+      "cve_id": "CVE-2017-0144",
+      "published": "2017-03-17T00:59:00.417",
+      "last_modified": "2023-11-07T02:35:45.000",
+      "cvss_score": 8.8,
+      "cvss_severity": "HIGH",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "description": "The SMBv1 server in Microsoft Windows Vista SP2, Windows Server 2008 SP2 and R2 SP1, Windows 7 SP1, Windows 8.1, Windows Server 2012 Gold and R2, Windows RT 8.1, and Windows 10 Gold, 1511, and 1607 allows remote attackers to execute arbitrary code via crafted packets, aka Windows SMB Remote Code Execution Vulnerability (MS17-010 / EternalBlue).",
+      "cwes": ["CWE-119"],
+      "cpe_matches": ["cpe:2.3:o:microsoft:windows_server_2008:-:sp2:*:*:*:*:*:*"],
+      "affected_products": ["microsoft:windows_server_2008", "smb"],
+      "references": [
+        "https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010",
+        "https://nvd.nist.gov/vuln/detail/CVE-2017-0144"
+      ],
+      "in_kev": true,
+      "kev_date_added": "2021-11-03",
+      "kev_due_date": "2022-05-03",
+      "kev_action": "Apply updates per vendor instructions or disable SMBv1."
+    },
+    {
+      "cve_id": "CVE-2021-41773",
+      "published": "2021-10-05T09:15:07.260",
+      "last_modified": "2023-11-07T03:37:50.000",
+      "cvss_score": 7.5,
+      "cvss_severity": "HIGH",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "description": "A flaw was found in a change made to path normalization in Apache HTTP Server 2.4.49. An attacker could use a path traversal attack to map URLs to files outside the directories configured by Alias-like directives.",
+      "cwes": ["CWE-22"],
+      "cpe_matches": ["cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"],
+      "affected_products": ["apache:http_server"],
+      "references": [
+        "https://httpd.apache.org/security/vulnerabilities_24.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-41773"
+      ],
+      "in_kev": true,
+      "kev_date_added": "2021-11-03",
+      "kev_due_date": "2021-11-17",
+      "kev_action": "Upgrade Apache HTTP Server to 2.4.51 or later."
+    },
+    {
+      "cve_id": "CVE-2014-0160",
+      "published": "2014-04-07T22:55:03.893",
+      "last_modified": "2023-11-07T02:18:22.000",
+      "cvss_score": 7.5,
+      "cvss_severity": "HIGH",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "description": "The (1) TLS and (2) DTLS implementations in OpenSSL 1.0.1 before 1.0.1g do not properly handle Heartbeat Extension packets, which allows remote attackers to obtain sensitive information from process memory via crafted packets that trigger a buffer over-read (Heartbleed).",
+      "cwes": ["CWE-125"],
+      "cpe_matches": ["cpe:2.3:a:openssl:openssl:1.0.1f:*:*:*:*:*:*:*"],
+      "affected_products": ["openssl:openssl"],
+      "references": [
+        "https://www.openssl.org/news/secadv/20140407.txt",
+        "https://nvd.nist.gov/vuln/detail/CVE-2014-0160"
+      ],
+      "in_kev": true,
+      "kev_date_added": "2022-05-04",
+      "kev_due_date": "2022-05-25",
+      "kev_action": "Upgrade OpenSSL to 1.0.1g or later and rotate exposed keys."
+    },
+    {
+      "cve_id": "CVE-2023-22515",
+      "published": "2023-10-04T15:15:10.000",
+      "last_modified": "2023-12-01T18:00:00.000",
+      "cvss_score": 9.8,
+      "cvss_severity": "CRITICAL",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "description": "Atlassian Confluence Data Center and Server contains a broken access control vulnerability that allows an unauthenticated attacker to reset Confluence setup state and create a Confluence administrator account.",
+      "cwes": ["CWE-284"],
+      "cpe_matches": ["cpe:2.3:a:atlassian:confluence_data_center:*:*:*:*:*:*:*:*"],
+      "affected_products": ["atlassian:confluence_data_center"],
+      "references": [
+        "https://confluence.atlassian.com/security/cve-2023-22515-privilege-escalation-vulnerability-in-confluence-data-center-and-server-1295682276.html"
+      ],
+      "in_kev": true,
+      "kev_date_added": "2023-10-05",
+      "kev_due_date": "2023-10-12",
+      "kev_action": "Apply fixed Confluence Data Center / Server release."
+    },
+    {
+      "cve_id": "CVE-2023-44487",
+      "published": "2023-10-10T14:15:10.000",
+      "last_modified": "2023-11-20T12:00:00.000",
+      "cvss_score": 7.5,
+      "cvss_severity": "HIGH",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "description": "The HTTP/2 protocol allows a denial of service (server resource consumption) because request cancellation can reset many streams quickly (HTTP/2 Rapid Reset).",
+      "cwes": ["CWE-400"],
+      "cpe_matches": [],
+      "affected_products": ["http/2"],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2023-44487"
+      ],
+      "in_kev": true,
+      "kev_date_added": "2023-10-10",
+      "kev_due_date": "2023-10-31",
+      "kev_action": "Apply vendor HTTP/2 stream reset rate-limiting patches."
+    },
+    {
+      "cve_id": "CVE-2024-3094",
+      "published": "2024-03-29T17:15:08.000",
+      "last_modified": "2024-04-12T16:00:00.000",
+      "cvss_score": 10.0,
+      "cvss_severity": "CRITICAL",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "description": "Malicious code was discovered in the upstream tarballs of xz, starting with version 5.6.0. Through a series of complex obfuscations, the liblzma build process extracts a prebuilt object file that hooks RSA_public_decrypt in sshd.",
+      "cwes": ["CWE-506"],
+      "cpe_matches": ["cpe:2.3:a:tukaani:xz:5.6.0:*:*:*:*:*:*:*", "cpe:2.3:a:tukaani:xz:5.6.1:*:*:*:*:*:*:*"],
+      "affected_products": ["tukaani:xz", "liblzma", "openssh"],
+      "references": [
+        "https://www.openwall.com/lists/oss-security/2024/03/29/4",
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-3094"
+      ],
+      "in_kev": false
+    },
+    {
+      "cve_id": "CVE-2023-38408",
+      "published": "2023-07-20T03:15:09.000",
+      "last_modified": "2023-08-05T15:00:00.000",
+      "cvss_score": 9.8,
+      "cvss_severity": "CRITICAL",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "description": "The PKCS#11 feature in ssh-agent in OpenSSH before 9.3p2 has an insufficiently trustworthy search path, leading to remote code execution if an agent is forwarded to an attacker-controlled system.",
+      "cwes": ["CWE-426"],
+      "cpe_matches": ["cpe:2.3:a:openbsd:openssh:*:*:*:*:*:*:*:*"],
+      "affected_products": ["openbsd:openssh"],
+      "references": [
+        "https://www.openssh.com/txt/release-9.3p2",
+        "https://nvd.nist.gov/vuln/detail/CVE-2023-38408"
+      ],
+      "in_kev": false
+    },
+    {
+      "cve_id": "CVE-2021-3156",
+      "published": "2021-01-26T18:15:13.000",
+      "last_modified": "2023-11-07T03:30:10.000",
+      "cvss_score": 7.8,
+      "cvss_severity": "HIGH",
+      "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "description": "Sudo before 1.9.5p2 contains an off-by-one error that can result in a heap-based buffer overflow, allowing privilege escalation to root via sudoedit -s (Baron Samedit).",
+      "cwes": ["CWE-122"],
+      "cpe_matches": ["cpe:2.3:a:sudo_project:sudo:*:*:*:*:*:*:*:*"],
+      "affected_products": ["sudo_project:sudo"],
+      "references": [
+        "https://www.sudo.ws/alerts/unescape_overflow.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-3156"
+      ],
+      "in_kev": true,
+      "kev_date_added": "2021-11-03",
+      "kev_due_date": "2022-05-03",
+      "kev_action": "Upgrade sudo to 1.9.5p2 or later."
+    }
+  ],
+  "attack": [
+    {
+      "technique_id": "T1190",
+      "stix_id": "attack-pattern--3f886f2a-874f-4333-b794-aa6075009b1c",
+      "name": "Exploit Public-Facing Application",
+      "description": "Adversaries may attempt to exploit a weakness in an Internet-facing host or system to initially access a network.",
+      "tactics": ["initial-access"],
+      "platforms": ["Linux", "Windows", "macOS", "Containers", "Network"],
+      "detection": "Monitor application logs, WAF telemetry, and abnormal child processes spawned by web/network daemons.",
+      "mitigations": [
+        {"id": "M1048", "name": "Application Isolation and Sandboxing"},
+        {"id": "M1051", "name": "Update Software"},
+        {"id": "M1050", "name": "Exploit Protection"}
+      ],
+      "url": "https://attack.mitre.org/techniques/T1190",
+      "is_subtechnique": false
+    },
+    {
+      "technique_id": "T1046",
+      "stix_id": "attack-pattern--e3a12395-188d-4051-9a16-ea8e14d07b88",
+      "name": "Network Service Discovery",
+      "description": "Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices.",
+      "tactics": ["discovery"],
+      "platforms": ["Linux", "Windows", "macOS", "Network"],
+      "detection": "Detect port sweep and service banner enumeration spikes in network flow telemetry.",
+      "mitigations": [
+        {"id": "M1030", "name": "Network Segmentation"},
+        {"id": "M1042", "name": "Disable or Remove Feature or Program"}
+      ],
+      "url": "https://attack.mitre.org/techniques/T1046",
+      "is_subtechnique": false
+    },
+    {
+      "technique_id": "T1059",
+      "stix_id": "attack-pattern--d1fcf083-a721-4223-aedf-bf8960798d62",
+      "name": "Command and Scripting Interpreter",
+      "description": "Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries.",
+      "tactics": ["execution"],
+      "platforms": ["Linux", "Windows", "macOS"],
+      "detection": "Process creation auditing, command-line logging, and script-block telemetry.",
+      "mitigations": [
+        {"id": "M1038", "name": "Execution Prevention"},
+        {"id": "M1026", "name": "Privileged Account Management"}
+      ],
+      "url": "https://attack.mitre.org/techniques/T1059",
+      "is_subtechnique": false
+    },
+    {
+      "technique_id": "T1059.004",
+      "stix_id": "attack-pattern--a9d4b653-6915-42af-98b2-5758c4ceee56",
+      "name": "Unix Shell",
+      "description": "Adversaries may abuse Unix shell commands and scripts for execution on Linux and macOS systems.",
+      "tactics": ["execution"],
+      "platforms": ["Linux", "macOS"],
+      "detection": "Monitor auditd/execve events for unexpected shell invocations from network services.",
+      "mitigations": [
+        {"id": "M1038", "name": "Execution Prevention"}
+      ],
+      "url": "https://attack.mitre.org/techniques/T1059/004",
+      "is_subtechnique": true
+    },
+    {
+      "technique_id": "T1110",
+      "stix_id": "attack-pattern--a93494bb-4b80-4ea1-8695-3236a49916fd",
+      "name": "Brute Force",
+      "description": "Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or password hashes are obtained.",
+      "tactics": ["credential-access"],
+      "platforms": ["Linux", "Windows", "macOS", "Azure AD", "Office 365"],
+      "detection": "Monitor authentication logs for repeated failures across single or multiple accounts.",
+      "mitigations": [
+        {"id": "M1032", "name": "Multi-factor Authentication"},
+        {"id": "M1036", "name": "Account Use Policies"}
+      ],
+      "url": "https://attack.mitre.org/techniques/T1110",
+      "is_subtechnique": false
+    },
+    {
+      "technique_id": "T1068",
+      "stix_id": "attack-pattern--b21c3b2d-02e6-45b1-980b-e69051040839",
+      "name": "Exploitation for Privilege Escalation",
+      "description": "Adversaries may exploit software vulnerabilities in an attempt to elevate privileges on a target host.",
+      "tactics": ["privilege-escalation"],
+      "platforms": ["Linux", "Windows", "macOS"],
+      "detection": "Monitor kernel/setuid crashes, unexpected uid=0 transitions, and exploit mitigation alerts.",
+      "mitigations": [
+        {"id": "M1051", "name": "Update Software"},
+        {"id": "M1050", "name": "Exploit Protection"}
+      ],
+      "url": "https://attack.mitre.org/techniques/T1068",
+      "is_subtechnique": false
+    }
+  ],
+  "docs": [
+    {
+      "id": "owasp-2021-a01",
+      "source": "owasp-top10-2021",
+      "title": "OWASP A01:2021 - Broken Access Control",
+      "section": "A01:2021",
+      "content": "Broken Access Control moves up from the fifth position; 94% of applications were tested for some form of broken access control. Common weaknesses include CWE-200, CWE-284, CWE-285, CWE-352, and IDOR/privilege bypass via URL or token tampering.",
+      "tags": ["owasp", "access-control", "CWE-284"]
+    },
+    {
+      "id": "owasp-2021-a03",
+      "source": "owasp-top10-2021",
+      "title": "OWASP A03:2021 - Injection",
+      "section": "A03:2021",
+      "content": "Injection includes SQL, NoSQL, OS command, ORM, LDAP, and Expression Language / OGNL injection (CWE-79, CWE-89, CWE-73, CWE-78, CWE-917). User-supplied data must be kept separate from commands and queries via parameterized APIs.",
+      "tags": ["owasp", "injection", "CWE-89", "CWE-78", "CWE-79"]
+    },
+    {
+      "id": "owasp-2021-a06",
+      "source": "owasp-top10-2021",
+      "title": "OWASP A06:2021 - Vulnerable and Outdated Components",
+      "section": "A06:2021",
+      "content": "Components such as libraries and frameworks run with application privileges. Inventory client-side and server-side versions continuously and cross-reference against NVD CVE and CISA KEV advisories.",
+      "tags": ["owasp", "supply-chain", "cve", "kev"]
+    },
+    {
+      "id": "owasp-2021-a10",
+      "source": "owasp-top10-2021",
+      "title": "OWASP A10:2021 - Server-Side Request Forgery (SSRF)",
+      "section": "A10:2021",
+      "content": "SSRF flaws (CWE-918) occur whenever a web application fetches a remote resource without validating the user-supplied URL, enabling access to internal services or cloud metadata endpoints.",
+      "tags": ["owasp", "ssrf", "CWE-918"]
+    }
+  ]
+}

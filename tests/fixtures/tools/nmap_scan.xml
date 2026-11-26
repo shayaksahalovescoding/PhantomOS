@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.99 scan initiated Wed Nov 25 10:51:56 2026 as: /usr/lib/nmap/nmap -n -Pn -sT -sV -&#45;version-intensity 0 -p 42425,9999 -oX - 127.0.0.1 -->
+<nmaprun scanner="nmap" args="/usr/lib/nmap/nmap -n -Pn -sT -sV -&#45;version-intensity 0 -p 42425,9999 -oX - 127.0.0.1" start="1795584116" startstr="Wed Nov 25 10:51:56 2026" version="7.99" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="2" services="9999,42425"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1795584116" endtime="1795584123"><status state="up" reason="user-set" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+<ports><port protocol="tcp" portid="9999"><state state="closed" reason="conn-refused" reason_ttl="0"/><service name="abyss" method="table" conf="3"/></port>
+<port protocol="tcp" portid="42425"><state state="open" reason="syn-ack" reason_ttl="0"/></port>
+</ports>
+<times srtt="40" rttvar="3760" to="100000"/>
+</host>
+<runstats><finished time="1795584123" timestr="Wed Nov 25 10:52:03 2026" summary="Nmap done at Wed Nov 25 10:52:03 2026; 1 IP address (1 host up) scanned in 6.12 seconds" elapsed="6.12" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

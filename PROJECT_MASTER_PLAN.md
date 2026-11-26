@@ -12,7 +12,7 @@ Status document. Describes what exists, not what is hoped for. Progress lives in
 | Live-build tooling | Kali `live-build 1:20250814+kali3` + kali `live-build-config` | official Kali infrastructure, already installed |
 | Backend dev/test | Windows Python 3.12 venv **and** Kali system Python | code must run on both; the shipped OS uses Kali's python3 |
 | Local AI | Ollama on Windows host (`127.0.0.1:11434`) for dev; Ollama packaged in the ISO for the target | 10 models already present, incl. `nomic-embed-text` |
-| Boot tests | QEMU. **KVM is not available in WSL right now** (`/dev/kvm` missing although CPU exposes `vmx`) | without KVM, QEMU uses TCG: boot tests work but are slow. Enabling nested virtualization is an open decision (see §5) |
+| Boot tests | QEMU/KVM (`nestedVirtualization=true` in `.wslconfig` + `kvm_intel`, `/dev/kvm` active in WSL2) | Enables fast KVM Live BIOS/UEFI boots, unattended disk installs, and libvirt lab VMs |
 | Docker | Installed on Windows but daemon is not running | not on the critical path; not used |
 
 ## 2. Repository layout
@@ -62,8 +62,8 @@ Each phase: inspect → gap list → plan → implement → test → fix → reg
 - Out of scope by design: credential theft, uncontrolled persistence, unauthorized lateral
   movement, uncontrolled malware deployment.
 
-## 5. Open decisions needing the owner
+## 5. Build Decisions Resolved
 
-1. **Nested virtualization for WSL** (`[wsl2] nestedVirtualization=true` in `%USERPROFILE%\.wslconfig`, then `wsl --shutdown`). Gives `/dev/kvm` for fast QEMU boot/install tests and for the libvirt lab manager. `wsl --shutdown` stops all running WSL distros, so I have not done it unprompted.
-2. **Hardware description**: probe shows i9-14900F + desktop RTX 5070 (12 GB), not the 14900HX laptop in the brief. Tuning targets the probed hardware.
-3. **ISO size/time**: `kali-linux-large` build downloads several GB and runs for a long time; first full build is scheduled late (Phase 12) after the config is validated with a minimal-package smoke build.
+1. **Nested virtualization for WSL**: Enabled (`[wsl2] nestedVirtualization=true` + `modprobe kvm_intel`), providing `/dev/kvm` for Live BIOS/UEFI boots, unattended disk installs, and libvirt/QEMU lab VMs.
+2. **Hardware description**: Host probe shows Intel Core i9-14900F + NVIDIA GeForce RTX 5070 (12,227 MiB VRAM) + 31.8 GB RAM + Ollama `0.40.18`; scheduler/resource defaults support this and gracefully fall back on lower-VRAM or CPU-only systems.
+3. **ISO profiles & size**: Full Kali Rolling base (`kali-linux-large` + XFCE + PHANTOM stack + modular packs) built into standalone `live` (`8451.6 MB`) and `installer` (`9116.9 MB`) ISOs (`>= 40 GB` target disk required; uncompressed rootfs is `~26 GB`).

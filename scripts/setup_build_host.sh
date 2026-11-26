@@ -11,6 +11,9 @@ else
 fi
 modprobe kvm_intel 2>/dev/null || true
 [ -e /dev/kvm ] && chmod 666 /dev/kvm
+if [ ! -e /usr/share/keyrings/kali-archive-keyring.pgp ] && [ -f /usr/share/keyrings/kali-archive-keyring.gpg ]; then
+  ln -sf /usr/share/keyrings/kali-archive-keyring.gpg /usr/share/keyrings/kali-archive-keyring.pgp
+fi
 
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \

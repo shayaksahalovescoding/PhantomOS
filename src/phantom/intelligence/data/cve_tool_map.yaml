@@ -1,0 +1,144 @@
+# Deterministic CWE and service-keyword to tool capability mappings.
+# - cwe_mappings carry label: "confirmed" (structured CWE -> capability match)
+# - keyword_mappings carry label: "hypothesis" (heuristic service/product keyword suggestion)
+
+version: 1
+
+cwe_mappings:
+  CWE-22:
+    label: confirmed
+    capabilities: [path-traversal, web-vuln-scan, http-probe]
+    tools: [nuclei, nikto, ffuf, curl]
+    rationale: Path traversal and directory escape verification via templated HTTP requests.
+  CWE-78:
+    label: confirmed
+    capabilities: [command-injection, web-vuln-scan]
+    tools: [nuclei, nikto]
+    rationale: OS command injection detection templates and safe response inspection.
+  CWE-79:
+    label: confirmed
+    capabilities: [xss, web-vuln-scan, http-probe]
+    tools: [nuclei, nikto, whatweb]
+    rationale: Cross-site scripting reflection and header inspection.
+  CWE-89:
+    label: confirmed
+    capabilities: [sqli, web-vuln-scan]
+    tools: [sqlmap, nuclei]
+    rationale: Structured SQL injection parameter and error verification.
+  CWE-119:
+    label: confirmed
+    capabilities: [service-version, vuln-script, banner-grab]
+    tools: [nmap, nuclei]
+    rationale: Memory buffer bounds flaw fingerprinted via service version and safe NSE checks.
+  CWE-122:
+    label: confirmed
+    capabilities: [version-audit, binary-inspect]
+    tools: [nmap, readelf, objdump]
+    rationale: Heap-based buffer overflow checked via package/binary version inspection.
+  CWE-125:
+    label: confirmed
+    capabilities: [tls-inspect, vuln-script, service-version]
+    tools: [nmap, sslscan, nuclei]
+    rationale: Out-of-bounds read verification (e.g. TLS Heartbleed / protocol parser checks).
+  CWE-284:
+    label: confirmed
+    capabilities: [access-control, http-probe, web-vuln-scan]
+    tools: [nuclei, httpx, ffuf]
+    rationale: Improper access control endpoint enumeration and template verification.
+  CWE-287:
+    label: confirmed
+    capabilities: [auth-check, service-version, web-vuln-scan]
+    tools: [nmap, nuclei, hydra]
+    rationale: Improper authentication verification on exposed network/web services.
+  CWE-306:
+    label: confirmed
+    capabilities: [unauth-access, service-version, web-vuln-scan]
+    tools: [nmap, nuclei, httpx]
+    rationale: Missing authentication for critical function verified via safe unauthenticated probe.
+  CWE-400:
+    label: confirmed
+    capabilities: [protocol-fingerprint, service-version]
+    tools: [nmap, httpx]
+    rationale: Resource consumption vulnerability fingerprinted passively via protocol/version banner.
+  CWE-426:
+    label: confirmed
+    capabilities: [ssh-audit, service-version, binary-inspect]
+    tools: [nmap, ssh-audit, readelf]
+    rationale: Untrusted search path checked via service banner and binary RPATH/library inspection.
+  CWE-502:
+    label: confirmed
+    capabilities: [deserialization, cve-scan, web-vuln-scan]
+    tools: [nuclei, nmap]
+    rationale: Deserialization of untrusted data verified with non-destructive CVE templates.
+  CWE-506:
+    label: confirmed
+    capabilities: [binary-inspect, malware-triage, disassembly]
+    tools: [radare2, readelf, strings, yara]
+    rationale: Embedded malicious code inspected statically via ELF/PE analysis and YARA rules.
+  CWE-787:
+    label: confirmed
+    capabilities: [service-version, binary-inspect, vuln-script]
+    tools: [nmap, nuclei, radare2]
+    rationale: Out-of-bounds write assessed through version fingerprinting and binary analysis.
+  CWE-917:
+    label: confirmed
+    capabilities: [expression-injection, cve-scan, web-vuln-scan]
+    tools: [nuclei, httpx]
+    rationale: Expression language / JNDI injection template verification.
+  CWE-918:
+    label: confirmed
+    capabilities: [ssrf, web-vuln-scan, http-probe]
+    tools: [nuclei, httpx, curl]
+    rationale: Server-side request forgery endpoint and metadata redirect checks.
+
+keyword_mappings:
+  apache:
+    label: hypothesis
+    capabilities: [http-probe, web-vuln-scan]
+    tools: [httpx, nikto, nuclei, whatweb]
+    rationale: Heuristic match on Apache HTTP/application stack keywords.
+  log4j:
+    label: hypothesis
+    capabilities: [cve-scan, web-vuln-scan]
+    tools: [nuclei, nmap]
+    rationale: Heuristic match on Log4j JNDI logging component.
+  smb:
+    label: hypothesis
+    capabilities: [smb-enum, vuln-script]
+    tools: [nmap, smbclient, enum4linux]
+    rationale: Heuristic match on SMB / Windows file-sharing service keywords.
+  openssh:
+    label: hypothesis
+    capabilities: [ssh-audit, service-version]
+    tools: [nmap, ssh-audit]
+    rationale: Heuristic match on OpenSSH daemon keywords.
+  openssl:
+    label: hypothesis
+    capabilities: [tls-inspect, service-version]
+    tools: [sslscan, nmap]
+    rationale: Heuristic match on OpenSSL/TLS library keywords.
+  confluence:
+    label: hypothesis
+    capabilities: [http-probe, cve-scan]
+    tools: [httpx, nuclei]
+    rationale: Heuristic match on Atlassian Confluence web service.
+  citrix:
+    label: hypothesis
+    capabilities: [http-probe, cve-scan]
+    tools: [httpx, nuclei]
+    rationale: Heuristic match on Citrix ADC / Gateway appliance.
+  http/2:
+    label: hypothesis
+    capabilities: [http-probe, protocol-fingerprint]
+    tools: [httpx, nmap, curl]
+    rationale: Heuristic match on HTTP/2 protocol keywords.
+  liblzma:
+    label: hypothesis
+    capabilities: [binary-inspect, malware-triage]
+    tools: [readelf, strings, radare2, yara]
+    rationale: Heuristic match on XZ Utils / liblzma shared library.
+  sudo:
+    label: hypothesis
+    capabilities: [version-audit, binary-inspect]
+    tools: [readelf, strings]
+    rationale: Heuristic match on local privilege management binary sudo.

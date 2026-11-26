@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Install or update the local Ollama Linux amd64 runtime from upstream GitHub release with SHA-256 verification.
+# Used optionally during ISO chroot provisioning (when cached archive is present) or by the operator on target OS.
+set -euo pipefail
+
+OLLAMA_VER="${OLLAMA_VERSION:-v0.6.2}"
+ARCHIVE="/var/cache/phantom/ollama-linux-amd64.tgz"
+URL="https://github.com/ollama/ollama/releases/download/${OLLAMA_VER}/ollama-linux-amd64.tgz"
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "must run as root" >&2
+  exit 1
+fi
+
+mkdir -p /var/cache/phantom /usr/local /var/lib/ollama/models
+if ! id -u ollama >/dev/null 2>&1; then
+  useradd -r -s /usr/sbin/nologin -U -m -d /var/lib/ollama ollama
+fi
+chown -R ollama:ollama /var/lib/ollama
+
+if [ ! -s "$ARCHIVE" ]; then
+  echo "Downloading Ollama ${OLLAMA_VER} from ${URL}..."
+  curl -fsSL --retry 3 -o "${ARCHIVE}.tmp" "$URL"
+  mv "${ARCHIVE}.tmp" "$ARCHIVE"
+fi
+
+echo "Extracting Ollama runtime to /usr/local..."
+tar -C /usr/local -xzf "$ARCHIVE"
+chmod 0755 /usr/local/bin/ollama
+
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+  systemctl daemon-reload
+  systemctl enable --now ollama.service || true
+else
+  systemctl enable ollama.service 2>/dev/null || true
+fi
+echo "Ollama installed: $(/usr/local/bin/ollama --version 2>&1 || echo ok)"

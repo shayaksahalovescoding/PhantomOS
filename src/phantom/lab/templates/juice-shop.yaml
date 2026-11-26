@@ -1,0 +1,15 @@
+name: juice-shop
+description: OWASP Juice Shop vulnerable web application target (requires user-imported verified image)
+ram_mb: 1024
+vcpus: 2
+disk_gb: 8
+network_mode: bridge
+default_cidr: 10.240.20.0/24
+exposed_ports:
+  - 3000
+requires_import: true
+allow_tiny_fallback: false
+tags:
+  - web
+  - owasp
+  - lab-target

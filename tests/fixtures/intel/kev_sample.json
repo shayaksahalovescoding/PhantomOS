@@ -1,0 +1,17 @@
+{
+  "title": "CISA Catalog Sample",
+  "dateReleased": "2024-04-01T00:00:00Z",
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2024-3094",
+      "vendorProject": "Tukaani",
+      "product": "xz",
+      "vulnerabilityName": "XZ Utils Backdoor",
+      "dateAdded": "2024-03-29",
+      "shortDescription": "Embedded malicious backdoor in xz 5.6.0/5.6.1 liblzma.",
+      "requiredAction": "Downgrade to an uncompromised version of XZ Utils.",
+      "dueDate": "2024-04-19",
+      "knownRansomwareCampaignUse": "Unknown"
+    }
+  ]
+}

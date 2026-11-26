@@ -1,0 +1,19 @@
+#!/bin/sh
+# Chroot hook: create ollama service user & install cached Ollama binary if staged in /var/cache/phantom.
+set -eu
+
+if ! id -u ollama >/dev/null 2>&1; then
+    useradd -r -s /usr/sbin/nologin -U -m -d /var/lib/ollama ollama || true
+fi
+mkdir -p /var/lib/ollama/models
+chown -R ollama:ollama /var/lib/ollama 2>/dev/null || true
+
+if [ -s /var/cache/phantom/ollama-linux-amd64.tgz ]; then
+    tar -C /usr/local -xzf /var/cache/phantom/ollama-linux-amd64.tgz
+    chmod 0755 /usr/local/bin/ollama
+    rm -f /var/cache/phantom/ollama-linux-amd64.tgz
+fi
+
+if [ -f /lib/systemd/system/ollama.service ] || [ -f /usr/lib/systemd/system/ollama.service ]; then
+    systemctl enable ollama.service 2>/dev/null || true
+fi
