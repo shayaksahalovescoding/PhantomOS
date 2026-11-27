@@ -48,20 +48,20 @@ Use Rufus (DD mode) or BalenaEtcher to flash `phantom-os-0.1-live-amd64.iso` to 
 
 ## 5. First-Boot Initialization & Local AI Setup
 
-1. On first XFCE login, `phantom-session-init` applies the PHANTOM wallpaper and icon theme, and `phantom-firstboot` opens the First-Boot Wizard.
-2. Verify backend services:
+1. On first boot with network connectivity, `phantom-bootstrap-ai.service` (`/usr/bin/phantom-install-ollama --bootstrap`) automatically installs the Ollama runtime and pulls `eriktonon/qwen3.8-uncensored:9b`.
+2. On first XFCE login, `phantom-session-init` applies the PHANTOM wallpaper and icon theme, `phantom-firstboot-autostart.desktop` waits cleanly with a live progress dialog while Ollama + `eriktonon/qwen3.8-uncensored:9b` finish provisioning, and then automatically opens the First-Boot Readiness Wizard.
+3. Verify backend services:
    ```bash
    phantom-info
-   systemctl status phantom-executor phantom-api
+   systemctl status phantom-executor phantom-api ollama phantom-bootstrap-ai
    ```
-3. Install or start Ollama and pull local models (when network access is permitted):
+4. Pull additional models manually or import offline `.gguf` weights directly in **PHANTOM Desktop -> Local Model Manager -> Import GGUF**:
    ```bash
    sudo phantom-install-ollama
    ollama pull qwen2.5-coder:7b
    ollama pull nomic-embed-text
    ```
-   Or import offline `.gguf` weights directly in **PHANTOM Desktop -> Local Model Manager -> Import GGUF**.
-4. Review or author authorized assessment scopes (human root/sudo only):
+5. Review or author authorized assessment scopes (human root/sudo only):
    ```bash
    sudo phantom-scope list
    sudo phantom-scope show local-lab

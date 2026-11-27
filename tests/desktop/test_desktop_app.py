@@ -20,9 +20,15 @@ from phantom.api.app import create_app
 from phantom.api.main import wire_services
 from phantom.core.config import load_config
 from phantom.core.services import build_core_services
-from phantom_desktop.client import PhantomApiClient
+from phantom_desktop.client import PhantomApiClient, resolve_api_token
 from phantom_desktop.estop_cli import trigger_estop
-from phantom_desktop.firstboot import FirstBootWizard
+from phantom_desktop.firstboot import (
+    DEFAULT_REQUIRED_MODEL,
+    AiBootstrapDialog,
+    FirstBootWizard,
+    is_model_present,
+    should_run_ai_bootstrap,
+)
 from phantom_desktop.window import MainWindow
 
 SCREENSHOT_DIR = Path(__file__).resolve().parent / "screenshots"
@@ -127,4 +133,54 @@ def test_desktop_firstboot_wizard_and_dead_server_graceful(tmp_path):
     wiz.close()
     win.close()
     dead_client.close()
+    qapp.processEvents()
+
+
+def test_ai_bootstrap_dialog_completes_when_model_ready_and_explicit_token_isolated(tmp_path, monkeypatch):
+    qapp = QApplication.instance() or QApplication([])
+    monkeypatch.delenv("PHANTOM_API_TOKEN", raising=False)
+    assert resolve_api_token(data_dir=tmp_path) == ""
+
+    status_file = tmp_path / "ai-bootstrap.json"
+    log_file = tmp_path / "ai-bootstrap.log"
+    status_file.write_text(
+        '{"state": "pulling_model", "model": "eriktonon/qwen3.8-uncensored:9b", "detail": "Pulling..."}',
+        encoding="utf-8",
+    )
+    log_file.write_text("pulling manifest...\n", encoding="utf-8")
+
+    class _FakeClient:
+        def __init__(self):
+            self.payload = {"ollama": {"reachable": False}, "models": []}
+
+        def list_models(self):
+            return self.payload
+
+    fake = _FakeClient()
+    assert should_run_ai_bootstrap(fake, status_path=status_file) is True
+    assert is_model_present({"models": [{"name": DEFAULT_REQUIRED_MODEL}]}) is True
+
+    dlg = AiBootstrapDialog(
+        fake,  # type: ignore[arg-type]
+        status_path=status_file,
+        log_path=log_file,
+        poll_interval_ms=80,
+    )
+    dlg.show()
+    _pump_qt(120)
+    assert "PULLING MODEL" in dlg.stage_pill.text()
+
+    fake.payload = {"ollama": {"reachable": True}, "models": [{"name": DEFAULT_REQUIRED_MODEL}]}
+    status_file.write_text(
+        '{"state": "ready", "model": "eriktonon/qwen3.8-uncensored:9b", "detail": "ready"}',
+        encoding="utf-8",
+    )
+    accepted = []
+    dlg.accepted.connect(lambda: accepted.append(True))
+    for _ in range(15):
+        _pump_qt(100)
+        if accepted:
+            break
+    assert accepted == [True]
+    dlg.close()
     qapp.processEvents()

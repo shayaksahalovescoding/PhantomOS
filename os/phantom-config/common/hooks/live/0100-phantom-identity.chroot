@@ -66,7 +66,7 @@ fi
 
 # --- Enable PHANTOM systemd services if installed via phantom-os.deb
 if command -v systemctl >/dev/null 2>&1; then
-    for unit in phantom-executor.service phantom-api.service; do
+    for unit in phantom-executor.service phantom-api.service phantom-bootstrap-ai.service; do
         if [ -f "/lib/systemd/system/$unit" ] || [ -f "/usr/lib/systemd/system/$unit" ]; then
             systemctl enable "$unit" || true
         fi

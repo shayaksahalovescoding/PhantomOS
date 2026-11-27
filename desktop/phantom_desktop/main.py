@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtWidgets import QApplication
 
 from .client import PhantomApiClient, default_data_dir, resolve_api_url
-from .firstboot import FirstBootWizard, firstboot_marker_path
+from .firstboot import AiBootstrapDialog, FirstBootWizard, firstboot_marker_path, should_run_ai_bootstrap
 from .theme import build_stylesheet, load_phantom_icon
 from .window import MainWindow
 
@@ -39,6 +39,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Run the First-Boot Wizard only if <data_dir>/firstboot.done does not exist, then exit",
     )
+    p.add_argument(
+        "--skip-ai-bootstrap",
+        action="store_true",
+        help="Skip waiting on automatic Ollama + default model provisioning before opening the wizard",
+    )
     p.add_argument("--api-url", default=None, help="Override PHANTOM API URL (default http://127.0.0.1:8765)")
     p.add_argument("--data-dir", default=None, help="Override PHANTOM data directory")
     return p
@@ -60,6 +65,9 @@ def main(argv: list[str] | None = None) -> int:
     client = PhantomApiClient(base_url=resolve_api_url(args.api_url), data_dir=data_dir)
 
     if args.firstboot or args.firstboot_autostart or not marker.is_file():
+        if not args.skip_ai_bootstrap and (args.firstboot_autostart or not marker.is_file()):
+            if should_run_ai_bootstrap(client):
+                AiBootstrapDialog(client).exec()
         wiz = FirstBootWizard(client, data_dir=data_dir)
         res = wiz.exec()
         if args.firstboot or args.firstboot_autostart:

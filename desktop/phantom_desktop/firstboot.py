@@ -10,15 +10,19 @@ Writes `<data_dir>/firstboot.done` on completion.
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
     QComboBox,
+    QDialog,
     QHBoxLayout,
     QLabel,
     QPlainTextEdit,
+    QProgressBar,
     QPushButton,
     QVBoxLayout,
     QWizard,
@@ -28,10 +32,241 @@ from PySide6.QtWidgets import (
 from .client import AsyncRunner, PhantomApiClient, default_data_dir
 from .theme import StatusPill, build_stylesheet, load_phantom_icon
 
+DEFAULT_REQUIRED_MODEL = os.environ.get("PHANTOM_DEFAULT_MODEL", "eriktonon/qwen3.8-uncensored:9b")
+DEFAULT_BOOTSTRAP_STATUS_PATH = Path(
+    os.environ.get("PHANTOM_BOOTSTRAP_STATUS", "/var/lib/phantom/ai-bootstrap.json")
+)
+DEFAULT_BOOTSTRAP_LOG_PATH = Path(
+    os.environ.get("PHANTOM_BOOTSTRAP_LOG", "/var/log/phantom-ai-bootstrap.log")
+)
+
 
 def firstboot_marker_path(data_dir: Path | None = None) -> Path:
     ddir = Path(data_dir) if data_dir else default_data_dir()
     return ddir / "firstboot.done"
+
+
+def is_model_present(models_payload: dict[str, Any] | None, required_model: str = DEFAULT_REQUIRED_MODEL) -> bool:
+    if not isinstance(models_payload, dict):
+        return False
+    models = models_payload.get("models") or []
+    target = required_model.strip().lower()
+    if not target:
+        return bool(models)
+    for item in models:
+        name = str(item.get("name", "") if isinstance(item, dict) else item).strip().lower()
+        if name == target or (":" not in target and name == f"{target}:latest"):
+            return True
+    return False
+
+
+def read_bootstrap_status(status_path: Path = DEFAULT_BOOTSTRAP_STATUS_PATH) -> dict[str, Any]:
+    if not status_path.is_file():
+        return {}
+    try:
+        data = json.loads(status_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def should_run_ai_bootstrap(
+    client: PhantomApiClient,
+    *,
+    status_path: Path = DEFAULT_BOOTSTRAP_STATUS_PATH,
+    required_model: str = DEFAULT_REQUIRED_MODEL,
+) -> bool:
+    """Return True if Ollama + required default model are still provisioning on a systemd OS."""
+    try:
+        models_payload = client.list_models()
+        ollama_up = bool((models_payload.get("ollama") or {}).get("reachable"))
+        if ollama_up and is_model_present(models_payload, required_model):
+            return False
+    except Exception:
+        pass
+
+    st = read_bootstrap_status(status_path)
+    state = str(st.get("state") or "").lower()
+    if state in {"starting", "installing_ollama", "starting_service", "pulling_model"}:
+        return True
+    if state == "ready":
+        return False
+
+    return status_path.is_file() or Path("/lib/systemd/system/phantom-bootstrap-ai.service").is_file()
+
+
+class AiBootstrapDialog(QDialog):
+    """Live progress screen waiting for Ollama + default model provisioning before FirstBootWizard."""
+
+    def __init__(
+        self,
+        client: PhantomApiClient,
+        *,
+        required_model: str = DEFAULT_REQUIRED_MODEL,
+        status_path: Path = DEFAULT_BOOTSTRAP_STATUS_PATH,
+        log_path: Path = DEFAULT_BOOTSTRAP_LOG_PATH,
+        poll_interval_ms: int = 1500,
+        runner: AsyncRunner | None = None,
+        parent: Any = None,
+    ):
+        super().__init__(parent)
+        self.client = client
+        self.required_model = required_model
+        self.status_path = status_path
+        self.log_path = log_path
+        self._owns_runner = runner is None
+        self.runner = runner or AsyncRunner(self)
+        self._poll_busy = False
+        self._completed = False
+
+        self.setWindowTitle("PHANTOM OS — Preparing Local AI Runtime")
+        self.setWindowIcon(load_phantom_icon("phantom", 32))
+        self.setStyleSheet(build_stylesheet())
+        self.resize(680, 420)
+
+        lay = QVBoxLayout(self)
+        title = QLabel("Downloading Local AI Runtime & Default Model")
+        title.setObjectName("HeaderTitle")
+        lay.addWidget(title)
+
+        sub = QLabel(
+            f"Installing Ollama and pulling {self.required_model}. "
+            "The First-Boot Readiness Wizard will open automatically once ready."
+        )
+        sub.setObjectName("Muted")
+        sub.setWordWrap(True)
+        lay.addWidget(sub)
+
+        row = QHBoxLayout()
+        self.stage_pill = StatusPill("PROVISIONING AI", "cyan")
+        self.stage_label = QLabel("Checking background installer...")
+        row.addWidget(self.stage_pill)
+        row.addWidget(self.stage_label, 1)
+        lay.addLayout(row)
+
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 0)
+        lay.addWidget(self.progress)
+
+        self.log_view = QPlainTextEdit()
+        self.log_view.setObjectName("MonoConsole")
+        self.log_view.setReadOnly(True)
+        lay.addWidget(self.log_view, 1)
+
+        btn_row = QHBoxLayout()
+        self.retry_btn = QPushButton("Check Now")
+        self.retry_btn.clicked.connect(self.poll_once)
+        self.skip_btn = QPushButton("Skip / Open Wizard Now")
+        self.skip_btn.clicked.connect(self.reject)
+        btn_row.addStretch(1)
+        btn_row.addWidget(self.retry_btn)
+        btn_row.addWidget(self.skip_btn)
+        lay.addLayout(btn_row)
+
+        self._timer = QTimer(self)
+        self._timer.setInterval(poll_interval_ms)
+        self._timer.timeout.connect(self.poll_once)
+        self._timer.start()
+        self.poll_once()
+
+    def poll_once(self) -> None:
+        if self._poll_busy or self._completed:
+            return
+        self._poll_busy = True
+        self.runner.run(self._collect_state, self._apply_state, self._on_poll_error)
+
+    def _collect_state(self) -> dict[str, Any]:
+        status = read_bootstrap_status(self.status_path)
+        log_tail = ""
+        if self.log_path.is_file():
+            try:
+                lines = self.log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                log_tail = "\n".join(lines[-35:])
+            except OSError:
+                pass
+        ollama_up = False
+        model_ready = False
+        try:
+            mp = self.client.list_models()
+            ollama_up = bool((mp.get("ollama") or {}).get("reachable"))
+            model_ready = is_model_present(mp, self.required_model)
+        except Exception:
+            pass
+        return {
+            "status": status,
+            "log_tail": log_tail,
+            "ollama_up": ollama_up,
+            "model_ready": model_ready,
+        }
+
+    def _apply_state(self, data: dict[str, Any]) -> None:
+        self._poll_busy = False
+        st = data.get("status") or {}
+        state = str(st.get("state") or "starting").lower()
+        detail = str(st.get("detail") or "Waiting for phantom-bootstrap-ai.service...")
+        ollama_up = bool(data.get("ollama_up"))
+        model_ready = bool(data.get("model_ready"))
+
+        if ollama_up and model_ready:
+            self._completed = True
+            self._timer.stop()
+            self.stage_pill.set_pill("AI READY", "ok")
+            self.stage_label.setText(f"Ollama and {self.required_model} are ready. Launching wizard...")
+            self.progress.setRange(0, 100)
+            self.progress.setValue(100)
+            QTimer.singleShot(400, self.accept)
+        elif state == "offline":
+            self.stage_pill.set_pill("OFFLINE", "warn")
+            self.stage_label.setText(detail)
+            self.progress.setRange(0, 100)
+            self.progress.setValue(0)
+        elif state == "error":
+            self.stage_pill.set_pill("INSTALL ERROR", "danger")
+            self.stage_label.setText(detail)
+            self.progress.setRange(0, 100)
+            self.progress.setValue(0)
+        elif state == "pulling_model":
+            self.stage_pill.set_pill("PULLING MODEL", "cyan")
+            self.stage_label.setText(detail)
+            self.progress.setRange(0, 0)
+        elif state == "installing_ollama":
+            self.stage_pill.set_pill("INSTALLING OLLAMA", "cyan")
+            self.stage_label.setText(detail)
+            self.progress.setRange(0, 0)
+        else:
+            self.stage_pill.set_pill("PROVISIONING AI", "cyan")
+            self.stage_label.setText(detail)
+            self.progress.setRange(0, 0)
+
+        preview = {
+            "bootstrap_state": state,
+            "required_model": self.required_model,
+            "ollama_reachable": ollama_up,
+            "model_installed": model_ready,
+            "detail": detail,
+        }
+        txt = json.dumps(preview, indent=2)
+        if data.get("log_tail"):
+            txt += "\n\n--- /var/log/phantom-ai-bootstrap.log ---\n" + data["log_tail"]
+        self.log_view.setPlainText(txt)
+
+    def _on_poll_error(self, err: Any) -> None:
+        self._poll_busy = False
+        self.stage_pill.set_pill("CHECKING", "warn")
+        self.stage_label.setText(str(err))
+
+    def _cleanup(self) -> None:
+        self._timer.stop()
+        if self._owns_runner:
+            self.runner.shutdown()
+
+    def accept(self) -> None:
+        self._cleanup()
+        super().accept()
+
+    def reject(self) -> None:
+        self._cleanup()
+        super().reject()
 
 
 class FirstBootWizard(QWizard):
@@ -166,7 +401,8 @@ class FirstBootWizard(QWizard):
         oll = m.get("ollama") or {}
         models = m.get("models") or []
         if oll.get("reachable"):
-            self.ollama_pill.set_pill(f"OLLAMA ONLINE ({len(models)} models)", "ok")
+            tag = "default model ready" if is_model_present(m, DEFAULT_REQUIRED_MODEL) else f"missing {DEFAULT_REQUIRED_MODEL}"
+            self.ollama_pill.set_pill(f"OLLAMA ONLINE ({len(models)} models, {tag})", "ok")
         else:
             self.ollama_pill.set_pill("OLLAMA OFFLINE (non-AI workbench ready)", "warn")
         self.models_detail.setPlainText(json.dumps(m, indent=2))

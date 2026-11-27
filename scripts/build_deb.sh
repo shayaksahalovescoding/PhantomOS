@@ -185,8 +185,22 @@ PY
         chmod 0640 /etc/phantom/executor-allowlist.json
     fi
 
+    # Re-apply runtime ownership AFTER build_core_services() ran as root above, so phantom-api
+    # (User=phantom) can open/migrate phantom.db, -wal, and -shm cleanly on first boot.
+    chown -R phantom:phantom /var/lib/phantom
+    chmod 0750 /var/lib/phantom /run/phantom
+    if [ -f /var/lib/phantom/api.token ]; then
+        chown phantom:phantom /var/lib/phantom/api.token
+        chmod 0640 /var/lib/phantom/api.token
+    fi
+    chown -R root:phantom /var/lib/phantom/scopes /run/phantom
+    chmod 0750 /var/lib/phantom/scopes
+    if [ -f /var/lib/phantom/scopes/local-lab.yaml ]; then
+        chmod 0640 /var/lib/phantom/scopes/local-lab.yaml
+    fi
+
     if command -v systemctl >/dev/null 2>&1; then
-        systemctl enable phantom-executor.service phantom-api.service 2>/dev/null || true
+        systemctl enable phantom-executor.service phantom-api.service phantom-bootstrap-ai.service 2>/dev/null || true
         if [ -d /run/systemd/system ]; then
             systemctl daemon-reload || true
             systemctl restart phantom-executor.service phantom-api.service || true

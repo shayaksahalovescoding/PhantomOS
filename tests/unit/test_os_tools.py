@@ -56,3 +56,15 @@ def test_os_overlay_text_files_have_no_crlf():
             if b"\r\n" in raw:
                 bad.append(str(p.relative_to(REPO)))
     assert not bad, f"CRLF found in OS overlay files: {bad}"
+
+
+def test_ollama_bootstrap_script_and_unit_defaults():
+    script = (REPO / "os/phantom-config/common/includes.chroot/usr/bin/phantom-install-ollama").read_text(encoding="utf-8")
+    assert "eriktonon/qwen3.8-uncensored:9b" in script
+    assert "--bootstrap" in script
+    assert "https://ollama.com/install.sh" in script
+
+    unit = (REPO / "packaging/systemd/phantom-bootstrap-ai.service").read_text(encoding="utf-8")
+    assert "ExecStart=/usr/bin/phantom-install-ollama --bootstrap" in unit
+    assert "ConditionPathExists=!/var/lib/phantom/ai-bootstrap.done" in unit
+    assert "eriktonon/qwen3.8-uncensored:9b" in unit

@@ -1,0 +1,23 @@
+[Unit]
+Description=PHANTOM OS First-Boot AI Runtime & Default Model Provisioner
+Documentation=file:///usr/share/doc/phantom-os/AI_ARCHITECTURE.md
+After=network-online.target phantom-api.service
+Wants=network-online.target
+ConditionPathExists=!/var/lib/phantom/ai-bootstrap.done
+
+[Service]
+Type=simple
+User=root
+Group=root
+Environment=PHANTOM_DEFAULT_MODEL=eriktonon/qwen3.8-uncensored:9b
+Environment=PHANTOM_BOOTSTRAP_STATUS=/var/lib/phantom/ai-bootstrap.json
+Environment=PHANTOM_BOOTSTRAP_LOG=/var/log/phantom-ai-bootstrap.log
+ExecStart=/usr/bin/phantom-install-ollama --bootstrap
+Restart=on-failure
+RestartSec=15
+StartLimitBurst=3
+StartLimitIntervalSec=300
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

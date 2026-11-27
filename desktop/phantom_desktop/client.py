@@ -42,6 +42,9 @@ def resolve_api_url(explicit_url: str | None = None) -> str:
     return f"http://{host}:{port}"
 
 
+SYSTEM_API_TOKEN_PATH = Path("/var/lib/phantom/api.token")
+
+
 def resolve_api_token(data_dir: Path | None = None, explicit_token: str | None = None) -> str:
     if explicit_token is not None:
         return explicit_token.strip()
@@ -55,6 +58,12 @@ def resolve_api_token(data_dir: Path | None = None, explicit_token: str | None =
             return token_file.read_text(encoding="utf-8").strip()
         except OSError:
             return ""
+    if sys.platform != "win32" and (data_dir is None or Path(data_dir) == default_data_dir()):
+        if SYSTEM_API_TOKEN_PATH.is_file():
+            try:
+                return SYSTEM_API_TOKEN_PATH.read_text(encoding="utf-8").strip()
+            except OSError:
+                return ""
     return ""
 
 

@@ -1,37 +1,148 @@
 #!/usr/bin/env bash
-# Install or update the local Ollama Linux amd64 runtime from upstream GitHub release with SHA-256 verification.
-# Used optionally during ISO chroot provisioning (when cached archive is present) or by the operator on target OS.
+# Install/enable local Ollama runtime and provision the default PHANTOM OS model.
+# Supports `--bootstrap` for unattended first-boot systemd provisioning with structured JSON status.
 set -euo pipefail
 
-OLLAMA_VER="${OLLAMA_VERSION:-v0.6.2}"
-ARCHIVE="/var/cache/phantom/ollama-linux-amd64.tgz"
-URL="https://github.com/ollama/ollama/releases/download/${OLLAMA_VER}/ollama-linux-amd64.tgz"
+DEFAULT_MODEL="${PHANTOM_DEFAULT_MODEL:-eriktonon/qwen3.8-uncensored:9b}"
+PULL_DEFAULT="${PHANTOM_PULL_DEFAULT_MODEL:-1}"
+STATUS_FILE="${PHANTOM_BOOTSTRAP_STATUS:-/var/lib/phantom/ai-bootstrap.json}"
+LOG_FILE="${PHANTOM_BOOTSTRAP_LOG:-/var/log/phantom-ai-bootstrap.log}"
+DONE_FILE="/var/lib/phantom/ai-bootstrap.done"
+BOOTSTRAP_MODE=0
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --bootstrap) BOOTSTRAP_MODE=1; shift ;;
+    --no-pull)   PULL_DEFAULT=0; shift ;;
+    -h|--help)
+      echo "usage: phantom-install-ollama [--bootstrap] [--no-pull]"
+      exit 0
+      ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+done
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "must run as root" >&2
   exit 1
 fi
 
-mkdir -p /var/cache/phantom /usr/local /var/lib/ollama/models
+mkdir -p /var/cache/phantom /usr/local /var/lib/ollama/models "$(dirname "$STATUS_FILE")" "$(dirname "$LOG_FILE")"
+touch "$LOG_FILE"
+chmod 0644 "$LOG_FILE"
+
+if [ "$BOOTSTRAP_MODE" -eq 1 ]; then
+  exec >>"$LOG_FILE" 2>&1
+fi
+
+write_status() {
+  local state="$1" detail="$2"
+  local tmp="${STATUS_FILE}.tmp.$$"
+  python3 - "$tmp" "$state" "$DEFAULT_MODEL" "$detail" <<'PY'
+import json, sys, datetime
+p, state, model, detail = sys.argv[1:5]
+payload = {
+    "state": state,
+    "model": model,
+    "detail": detail,
+    "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+}
+with open(p, "w", encoding="utf-8") as fh:
+    json.dump(payload, fh, indent=2)
+PY
+  chmod 0644 "$tmp"
+  mv -f "$tmp" "$STATUS_FILE"
+}
+
 if ! id -u ollama >/dev/null 2>&1; then
   useradd -r -s /usr/sbin/nologin -U -m -d /var/lib/ollama ollama
 fi
 chown -R ollama:ollama /var/lib/ollama
 
-if [ ! -s "$ARCHIVE" ]; then
-  echo "Downloading Ollama ${OLLAMA_VER} from ${URL}..."
-  curl -fsSL --retry 3 -o "${ARCHIVE}.tmp" "$URL"
-  mv "${ARCHIVE}.tmp" "$ARCHIVE"
+has_default_model() {
+  OLLAMA_HOST=http://127.0.0.1:11434 /usr/local/bin/ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -Fxq "$DEFAULT_MODEL"
+}
+
+wait_ollama_api() {
+  local i=0
+  while [ "$i" -lt 30 ]; do
+    if curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 1
+    i=$((i + 1))
+  done
+  return 1
+}
+
+write_status "starting" "Checking Ollama runtime and network reachability"
+
+# 1. Install Ollama if missing (cached tarball first, else official online installer)
+if ! command -v ollama >/dev/null 2>&1 && [ ! -x /usr/local/bin/ollama ]; then
+  write_status "installing_ollama" "Downloading and installing Ollama runtime"
+  if [ -s /var/cache/phantom/ollama-linux-amd64.tar.zst ]; then
+    echo "Extracting cached Ollama zst archive..."
+    tar -C /usr/local --zstd -xf /var/cache/phantom/ollama-linux-amd64.tar.zst
+  elif [ -s /var/cache/phantom/ollama-linux-amd64.tgz ]; then
+    echo "Extracting cached Ollama tgz archive..."
+    tar -C /usr/local -xzf /var/cache/phantom/ollama-linux-amd64.tgz
+  else
+    # Verify DNS / internet briefly before attempting curl install.sh
+    ok_net=0
+    for _ in 1 2 3 4 5; do
+      if curl -fsSLI --max-time 5 https://ollama.com/install.sh >/dev/null 2>&1; then
+        ok_net=1
+        break
+      fi
+      sleep 3
+    done
+    if [ "$ok_net" -ne 1 ]; then
+      write_status "offline" "Network unavailable; Ollama download deferred until online"
+      echo "Network unavailable; skipping Ollama install for now."
+      exit 0
+    fi
+    echo "Installing latest Ollama via https://ollama.com/install.sh..."
+    curl -fsSL https://ollama.com/install.sh | sh
+  fi
 fi
 
-echo "Extracting Ollama runtime to /usr/local..."
-tar -C /usr/local -xzf "$ARCHIVE"
-chmod 0755 /usr/local/bin/ollama
+if [ -x /usr/local/bin/ollama ]; then
+  chmod 0755 /usr/local/bin/ollama
+fi
 
+# 2. Ensure ollama systemd service is enabled & running
+write_status "starting_service" "Starting local ollama.service daemon"
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
   systemctl daemon-reload
   systemctl enable --now ollama.service || true
 else
   systemctl enable ollama.service 2>/dev/null || true
 fi
-echo "Ollama installed: $(/usr/local/bin/ollama --version 2>&1 || echo ok)"
+
+if [ -d /run/systemd/system ]; then
+  if ! wait_ollama_api; then
+    write_status "error" "ollama.service did not respond on 127.0.0.1:11434"
+    exit 1
+  fi
+fi
+
+# 3. Pull required default model if enabled and missing
+if [ "$PULL_DEFAULT" = "1" ] && [ -n "$DEFAULT_MODEL" ] && [ -d /run/systemd/system ]; then
+  if ! has_default_model; then
+    write_status "pulling_model" "Downloading ${DEFAULT_MODEL} via Ollama"
+    echo "Pulling default model: ${DEFAULT_MODEL}..."
+    if ! OLLAMA_HOST=http://127.0.0.1:11434 /usr/local/bin/ollama pull "$DEFAULT_MODEL"; then
+      if ! curl -fsSLI --max-time 5 https://ollama.com >/dev/null 2>&1; then
+        write_status "offline" "Network unavailable while pulling ${DEFAULT_MODEL}"
+        exit 0
+      fi
+      write_status "error" "Failed to pull ${DEFAULT_MODEL}"
+      exit 1
+    fi
+  fi
+fi
+
+write_status "ready" "Ollama and ${DEFAULT_MODEL} ready"
+touch "$DONE_FILE"
+chmod 0644 "$DONE_FILE"
+echo "Ollama ready: $(/usr/local/bin/ollama --version 2>&1 || echo ok); default model: ${DEFAULT_MODEL}"
